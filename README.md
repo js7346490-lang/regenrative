@@ -1,7 +1,7 @@
 ## Introduction
 
 
-<b>Discipline | <b> IT 
+<b>Discipline | <b> Information Technology
 :--|:--|
 <b> Lab | <b>Virtual Lab
 <b> Experiment|     <b>Regenerative Braking Optimization in Indian Braking System 
