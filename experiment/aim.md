@@ -1,1 +1,1 @@
-### Aim of the experiment
+To study and optimize the regenerative braking system used in electric vehicles by analyzing the recovery of kinetic energy during braking and converting it into electrical energy for battery storage.

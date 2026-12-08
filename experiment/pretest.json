@@ -1,39 +1,116 @@
 {
-  "version": 2.0,
+  "title": "Pretest - Regenerative Braking Optimization",
+  "description": "Test your basic knowledge before performing the regenerative braking experiment.",
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
-      "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
-      },
-      "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
-      },
-      "correctAnswer": "a",
-      "difficulty": "beginner"
+      "id": 1,
+      "question": "What is regenerative braking?",
+      "options": [
+        "A system that wastes energy",
+        "An energy recovery system",
+        "A fuel injection system",
+        "A cooling system"
+      ],
+      "answer": 1
     },
     {
-      "question": "This is a Sample Question 2?",
-      "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
-      },
-      "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
-      },
-      "correctAnswer": "c",
-      "difficulty": "beginner"
+      "id": 2,
+      "question": "Which type of energy is recovered during regenerative braking?",
+      "options": [
+        "Heat energy",
+        "Sound energy",
+        "Kinetic energy",
+        "Light energy"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 3,
+      "question": "During regenerative braking, the electric motor acts as a:",
+      "options": [
+        "Generator",
+        "Radiator",
+        "Compressor",
+        "Transformer"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 4,
+      "question": "Which component stores the recovered electrical energy?",
+      "options": [
+        "Tyre",
+        "Brake disc",
+        "Battery",
+        "Radiator"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 5,
+      "question": "What is the SI unit of kinetic energy?",
+      "options": [
+        "Newton",
+        "Joule",
+        "Watt",
+        "Pascal"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 6,
+      "question": "Which formula represents kinetic energy?",
+      "options": [
+        "KE = mv",
+        "KE = 1/2 mv²",
+        "KE = m/v",
+        "KE = mv²"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 7,
+      "question": "What is the main purpose of an inverter in an EV?",
+      "options": [
+        "Control electrical energy conversion",
+        "Increase vehicle weight",
+        "Cool the tyres",
+        "Store mechanical energy"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 8,
+      "question": "Which vehicle commonly uses regenerative braking?",
+      "options": [
+        "Electric vehicle",
+        "Traditional bicycle",
+        "Petrol generator",
+        "Steam engine"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 9,
+      "question": "What does SOC stand for in battery technology?",
+      "options": [
+        "Speed of Car",
+        "State of Charge",
+        "System of Control",
+        "Source of Current"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 10,
+      "question": "What happens to energy during conventional friction braking?",
+      "options": [
+        "It is mainly converted into heat",
+        "It is stored completely in battery",
+        "It increases vehicle speed",
+        "It produces additional fuel"
+      ],
+      "answer": 0
     }
   ]
 }

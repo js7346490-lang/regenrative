@@ -1,39 +1,116 @@
 {
-  "version": 2.0,
+  "title": "Posttest - Regenerative Braking Optimization",
+  "description": "Test your knowledge of regenerative braking systems in electric vehicles.",
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
-      "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
-      },
-      "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
-      },
-      "correctAnswer": "a",
-      "difficulty": "beginner"
+      "id": 1,
+      "question": "What is the main purpose of regenerative braking?",
+      "options": [
+        "To increase fuel consumption",
+        "To recover kinetic energy",
+        "To increase vehicle weight",
+        "To reduce battery capacity"
+      ],
+      "answer": 1
     },
     {
-      "question": "This is a Sample Question 2?",
-      "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
-      },
-      "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
-      },
-      "correctAnswer": "c",
-      "difficulty": "beginner"
+      "id": 2,
+      "question": "Which component converts mechanical energy into electrical energy during regenerative braking?",
+      "options": [
+        "Radiator",
+        "Electric motor",
+        "Tyre",
+        "Brake pedal"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 3,
+      "question": "Where is the recovered electrical energy stored?",
+      "options": [
+        "Fuel tank",
+        "Radiator",
+        "Battery",
+        "Gearbox"
+      ],
+      "answer": 2
+    },
+    {
+      "id": 4,
+      "question": "Which formula represents the kinetic energy of a moving vehicle?",
+      "options": [
+        "KE = mv",
+        "KE = 1/2 mv²",
+        "KE = m/v",
+        "KE = mv²"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 5,
+      "question": "What happens when the battery state of charge is very high?",
+      "options": [
+        "Energy recovery may be limited",
+        "Battery capacity increases",
+        "Vehicle speed increases",
+        "Motor stops permanently"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 6,
+      "question": "Which device manages electrical energy conversion between the motor and battery?",
+      "options": [
+        "Inverter",
+        "Radiator",
+        "Clutch",
+        "Suspension"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 7,
+      "question": "Which factor significantly affects regenerative braking?",
+      "options": [
+        "Vehicle speed",
+        "Vehicle colour",
+        "Seat material",
+        "Headlight design"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 8,
+      "question": "What is the function of friction brakes in an electric vehicle?",
+      "options": [
+        "Store electrical energy",
+        "Provide additional braking force",
+        "Increase motor speed",
+        "Charge the battery directly"
+      ],
+      "answer": 1
+    },
+    {
+      "id": 9,
+      "question": "Which type of driving can provide frequent opportunities for regenerative braking?",
+      "options": [
+        "Stop-and-go city driving",
+        "Constant-speed driving only",
+        "Vehicle parking",
+        "Engine idling"
+      ],
+      "answer": 0
+    },
+    {
+      "id": 10,
+      "question": "What is one major advantage of regenerative braking?",
+      "options": [
+        "Increased energy wastage",
+        "Reduced energy efficiency",
+        "Improved energy efficiency",
+        "Increased friction"
+      ],
+      "answer": 2
     }
   ]
 }
