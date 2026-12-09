@@ -224,6 +224,21 @@ html, body {
     line-height: 1.7;
 }
 
+.sim-frame-wrap {
+    margin-top: 18px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #0b1120;
+}
+
+.sim-frame-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 650px;
+    border: 0;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -319,6 +334,10 @@ th {
 
     .content p {
         font-size: 14px;
+    }
+
+    .sim-frame-wrap iframe {
+        height: 460px;
     }
 }
 </style>
@@ -532,6 +551,16 @@ different regenerative braking percentages.
 <section id="simulation" class="page-section">
 
 <h1>Regenerative Braking Simulation</h1>
+
+<h2>3D Interactive Test Bench</h2>
+
+<p>
+Interact with the 3D regenerative braking simulation below.
+</p>
+
+<div class="sim-frame-wrap">
+<iframe src="simulation/lab.html" title="VR Regenerative Braking Lab" allowfullscreen></iframe>
+</div>
 
 <h2>Adjust Vehicle Parameters</h2>
 
