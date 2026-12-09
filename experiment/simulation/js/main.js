@@ -1,647 +1,746 @@
-(function () {
-  'use strict';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-  const EV_PROFILES = {
-    nexon: {
-      name: 'Tata Nexon EV',
-      massKg: 1400,
-      wheelRadiusM: 0.315,
-      gearRatio: 8.2,
-      motorMaxTorqueNm: 245,
-      motorMaxPowerKw: 95,
-      packNominalV: 350,
-      aeroCdA: 0.68,
-      crr: 0.014
-    },
-    xuv400: {
-      name: 'Mahindra XUV400',
-      massKg: 1570,
-      wheelRadiusM: 0.322,
-      gearRatio: 8.5,
-      motorMaxTorqueNm: 310,
-      motorMaxPowerKw: 110,
-      packNominalV: 394,
-      aeroCdA: 0.71,
-      crr: 0.0145
-    },
-    tiago: {
-      name: 'Tata Tiago.ev',
-      massKg: 1235,
-      wheelRadiusM: 0.292,
-      gearRatio: 7.9,
-      motorMaxTorqueNm: 170,
-      motorMaxPowerKw: 55,
-      packNominalV: 310,
-      aeroCdA: 0.62,
-      crr: 0.0135
-    },
-    bus: {
-      name: 'Electric City Bus / LCV',
-      massKg: 4500,
-      wheelRadiusM: 0.425,
-      gearRatio: 10.4,
-      motorMaxTorqueNm: 680,
-      motorMaxPowerKw: 180,
-      packNominalV: 610,
-      aeroCdA: 2.45,
-      crr: 0.012
+// --- EV & Drive Cycle Presets ---
+const EV_PRESETS = {
+  nexon: { name: 'Tata Nexon EV', mass: 1400, powerKw: 95 },
+  zs: { name: 'MG ZS EV', mass: 1620, powerKw: 130 },
+  xuv400: { name: 'Mahindra XUV400', mass: 1580, powerKw: 110 },
+  tiago: { name: 'Tata Tiago EV', mass: 1235, powerKw: 55 }
+};
+
+const CYCLE_PRESETS = {
+  midc: { name: 'MIDC', speed: 72, intensity: 65, friction: 0.72 },
+  urban: { name: 'IDC Urban', speed: 48, intensity: 50, friction: 0.65 },
+  highway: { name: 'NH-44 Highway', speed: 110, intensity: 80, friction: 0.82 },
+  monsoon: { name: 'Monsoon Wet', speed: 60, intensity: 55, friction: 0.38 }
+};
+
+const state = {
+  evKey: 'nexon',
+  cycleKey: 'midc',
+  speedKmh: 72,
+  intensity: 65,
+  soc: 68,
+  friction: 0.72,
+  paused: false,
+  optimized: true,
+  results: {}
+};
+
+// --- Three.js Scene Setup ---
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(canvas.parentElement.clientWidth, canvas.parentElement.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.xr.enabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x050b16, 0.032);
+
+const camera = new THREE.PerspectiveCamera(
+  42,
+  canvas.parentElement.clientWidth / canvas.parentElement.clientHeight,
+  0.1,
+  100
+);
+camera.position.set(0, 2.35, 9.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 1.35, 0);
+controls.minDistance = 4.5;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+// Lighting
+scene.add(new THREE.AmbientLight(0x38bdf8, 0.45));
+
+const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.4);
+keyLight.position.set(5, 8, 6);
+scene.add(keyLight);
+
+const cyanRim = new THREE.PointLight(0x00d8ff, 3.5, 16);
+cyanRim.position.set(-2.5, 3.5, 2.5);
+scene.add(cyanRim);
+
+const greenAccent = new THREE.PointLight(0x00ff88, 2.2, 12);
+greenAccent.position.set(2.5, 2.2, 2.0);
+scene.add(greenAccent);
+
+// Floor Grid
+const gridHelper = new THREE.GridHelper(32, 32, 0x0ea5e9, 0x0d213f);
+gridHelper.position.y = -0.35;
+scene.add(gridHelper);
+
+// --- Laboratory Test Bench ---
+const benchGroup = new THREE.Group();
+scene.add(benchGroup);
+
+const metalDark = new THREE.MeshStandardMaterial({
+  color: 0x0b1322,
+  metalness: 0.75,
+  roughness: 0.3
+});
+const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x00d8ff });
+const neonGreenMat = new THREE.MeshBasicMaterial({ color: 0x00e676 });
+const amberGlowMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+// Bench Tabletop & Legs
+const tableTop = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.16, 2.6), metalDark);
+tableTop.position.set(0, 0.32, 0);
+benchGroup.add(tableTop);
+
+const tableTrim = new THREE.Mesh(new THREE.BoxGeometry(10.84, 0.035, 2.64), neonCyanMat);
+tableTrim.position.set(0, 0.32, 0);
+benchGroup.add(tableTrim);
+
+[-4.8, -1.6, 1.6, 4.8].forEach((x) => {
+  [-1.0, 1.0].forEach((z) => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.67, 0.14), metalDark);
+    leg.position.set(x, -0.02, z);
+    benchGroup.add(leg);
+  });
+});
+
+// Vertical Neon Light Pillars (Background Frame)
+[-4.2, 0, 4.2].forEach((x) => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.4, 12), neonCyanMat);
+  post.position.set(x, 2.05, -0.95);
+  benchGroup.add(post);
+});
+
+// --- 1. Wheel & Brake Rotor Assembly ---
+const wheelGroup = new THREE.Group();
+wheelGroup.position.set(-3.7, 1.38, 0);
+benchGroup.add(wheelGroup);
+
+const tireMat = new THREE.MeshStandardMaterial({ color: 0x162033, roughness: 0.65, metalness: 0.2 });
+const tire = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.18, 20, 48), tireMat);
+tire.rotation.y = Math.PI / 2;
+wheelGroup.add(tire);
+
+const rotorMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.22 });
+const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.06, 36), rotorMat);
+rotor.rotation.z = Math.PI / 2;
+wheelGroup.add(rotor);
+
+// Spokes
+for (let i = 0; i < 6; i++) {
+  const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.98, 0.06), rotorMat);
+  spoke.rotation.x = (i * Math.PI) / 3;
+  wheelGroup.add(spoke);
+}
+
+// --- 2. Hydraulic Caliper ---
+const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.28), amberGlowMat);
+caliper.position.set(-3.7, 1.92, 0.15);
+benchGroup.add(caliper);
+
+// Speed/RPM Mini Display in front of wheel
+function createMiniDisplayTexture(speedKmh, rpm) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#071224';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.strokeStyle = '#00d8ff';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 248, 120);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 34px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${speedKmh} km/h`, 128, 56);
+  ctx.fillStyle = '#00e676';
+  ctx.font = '20px Consolas, monospace';
+  ctx.fillText(`${rpm} RPM`, 128, 94);
+  return new THREE.CanvasTexture(c);
+}
+
+const miniDisplayMat = new THREE.MeshBasicMaterial({ map: createMiniDisplayTexture(72, 4872) });
+const miniDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.48), miniDisplayMat);
+miniDisplay.position.set(-3.9, 0.72, 0.78);
+benchGroup.add(miniDisplay);
+
+// --- 3. Drive Shaft & PMSM Motor ---
+const shaft = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.07, 0.07, 2.2, 16),
+  new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.8, roughness: 0.2 })
+);
+shaft.rotation.z = Math.PI / 2;
+shaft.position.set(-2.3, 1.15, 0);
+benchGroup.add(shaft);
+
+const motorGroup = new THREE.Group();
+motorGroup.position.set(-1.35, 1.15, 0);
+benchGroup.add(motorGroup);
+
+const motorHousing = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.56, 0.56, 1.35, 32),
+  new THREE.MeshStandardMaterial({ color: 0x101c30, metalness: 0.7, roughness: 0.25 })
+);
+motorHousing.rotation.z = Math.PI / 2;
+motorGroup.add(motorHousing);
+
+// Glowing Copper/Cyan Stator Slots
+[-0.38, 0, 0.38].forEach((offsetX) => {
+  const slot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.575, 0.575, 0.22, 32),
+    new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.65,
+      roughness: 0.3
+    })
+  );
+  slot.rotation.z = Math.PI / 2;
+  slot.position.x = offsetX;
+  motorGroup.add(slot);
+});
+
+// --- 4. Bi-Directional Inverter ---
+const inverterGroup = new THREE.Group();
+inverterGroup.position.set(0.95, 0.92, 0);
+benchGroup.add(inverterGroup);
+
+const invBox = new THREE.Mesh(
+  new THREE.BoxGeometry(1.55, 0.85, 0.95),
+  new THREE.MeshStandardMaterial({ color: 0x0e192d, metalness: 0.65, roughness: 0.3 })
+);
+inverterGroup.add(invBox);
+
+// Cooling Fins
+for (let i = -3; i <= 3; i++) {
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.9), metalDark);
+  fin.position.set(i * 0.2, 0.48, 0);
+  inverterGroup.add(fin);
+}
+
+const invScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.34), neonCyanMat);
+invScreen.position.set(0, 0.02, 0.485);
+inverterGroup.add(invScreen);
+
+// --- 5. LFP Battery Pack ---
+const batteryGroup = new THREE.Group();
+batteryGroup.position.set(3.55, 0.92, 0);
+benchGroup.add(batteryGroup);
+
+const batBox = new THREE.Mesh(
+  new THREE.BoxGeometry(2.15, 0.92, 1.05),
+  new THREE.MeshStandardMaterial({ color: 0x0c1628, metalness: 0.6, roughness: 0.35 })
+);
+batteryGroup.add(batBox);
+
+// Oscilloscope Screen on Battery Pack
+const oscCanvas = document.createElement('canvas');
+oscCanvas.width = 512;
+oscCanvas.height = 256;
+const oscCtx = oscCanvas.getContext('2d');
+const oscTex = new THREE.CanvasTexture(oscCanvas);
+
+const oscScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.62, 0.66),
+  new THREE.MeshBasicMaterial({ map: oscTex })
+);
+oscScreen.position.set(-0.14, 0.02, 0.535);
+batteryGroup.add(oscScreen);
+
+// Green SoC Charge Bar
+const socBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.04), neonGreenMat);
+socBar.position.set(0.84, 0.02, 0.53);
+batteryGroup.add(socBar);
+
+// --- Animated Energy Flow Cables & Pulses ---
+const cableCurves = [
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-3.0, 0.92, 0.25),
+    new THREE.Vector3(-2.6, 0.58, 0.35),
+    new THREE.Vector3(-2.1, 0.92, 0.25)
+  ]),
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.65, 0.92, 0.25),
+    new THREE.Vector3(-0.25, 0.58, 0.35),
+    new THREE.Vector3(0.18, 0.92, 0.25)
+  ]),
+  new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.75, 0.92, 0.25),
+    new THREE.Vector3(2.12, 0.58, 0.35),
+    new THREE.Vector3(2.48, 0.92, 0.25)
+  ])
+];
+
+const pulseNodes = [];
+cableCurves.forEach((curve) => {
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.032, 8, false), neonGreenMat);
+  benchGroup.add(tube);
+
+  for (let i = 0; i < 3; i++) {
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), amberGlowMat);
+    benchGroup.add(orb);
+    pulseNodes.push({ mesh: orb, curve, offset: i / 3 });
+  }
+});
+
+// --- 3 Floating Wall Telemetry Screens ---
+function createMonitor(xPos) {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 420;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(2.58, 1.72, 0.06),
+    new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+  );
+  frame.position.set(xPos, 2.82, -0.9);
+  benchGroup.add(frame);
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.48, 1.62),
+    new THREE.MeshBasicMaterial({ map: tex })
+  );
+  screen.position.set(xPos, 2.82, -0.865);
+  benchGroup.add(screen);
+
+  return { ctx, tex };
+}
+
+const monitorLeft = createMonitor(-2.85);
+const monitorMid = createMonitor(0);
+const monitorRight = createMonitor(2.85);
+
+function drawMonitorBase(ctx, title) {
+  ctx.fillStyle = '#061020';
+  ctx.fillRect(0, 0, 640, 420);
+
+  // Header bar
+  ctx.fillStyle = '#0b1c36';
+  ctx.fillRect(16, 14, 608, 34);
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, 320, 36);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  ctx.lineWidth = 1;
+  for (let x = 40; x <= 600; x += 70) {
+    ctx.beginPath();
+    ctx.moveTo(x, 64);
+    ctx.lineTo(x, 360);
+    ctx.stroke();
+  }
+  for (let y = 70; y <= 360; y += 58) {
+    ctx.beginPath();
+    ctx.moveTo(36, y);
+    ctx.lineTo(604, y);
+    ctx.stroke();
+  }
+}
+
+function updateTelemetryScreens() {
+  const { splitPct, powerKw, fRegen, fMech } = state.results;
+
+  // 1. Left Monitor: Torque Split Waveform (Regen vs Hydraulic)
+  {
+    const { ctx, tex } = monitorLeft;
+    drawMonitorBase(ctx, 'Torque Split Waveform (Regen vs Hydraulic)');
+
+    // Regen curve (Cyan)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const px = 45 + (i / 100) * 550;
+      const norm = Math.sin((i / 100) * Math.PI) * (splitPct / 100);
+      const py = 345 - norm * 235;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
     }
+    ctx.stroke();
+
+    // Mechanical friction curve (Amber)
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const px = 45 + (i / 100) * 550;
+      const norm = Math.sin((i / 100) * Math.PI) * (1 - splitPct / 100);
+      const py = 345 - norm * 235;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 15px Consolas, monospace';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`F_regen: ${Math.round(fRegen)} N (${splitPct.toFixed(1)}%)`, 36, 395);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText(`F_mech: ${Math.round(fMech)} N`, 375, 395);
+    tex.needsUpdate = true;
+  }
+
+  // 2. Middle Monitor: Battery SoC & Regen Power (kW) Curve
+  {
+    const { ctx, tex } = monitorMid;
+    drawMonitorBase(ctx, 'Battery SoC & Regen Power (kW) Curve');
+
+    const kneeX = 45 + (state.soc / 100) * 540;
+    const capY = 345 - Math.min(1, powerKw / 135) * 235;
+
+    ctx.strokeStyle = '#00e676';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(45, capY);
+    ctx.lineTo(kneeX, capY);
+    ctx.lineTo(590, 325);
+    ctx.stroke();
+
+    // Operating point marker
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.arc(kneeX, capY, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 15px Consolas, monospace';
+    ctx.fillStyle = '#00e676';
+    ctx.fillText(`Power: ${powerKw.toFixed(1)} kW  |  SoC: ${state.soc}%`, 36, 395);
+    tex.needsUpdate = true;
+  }
+
+  // 3. Right Monitor: Road Friction (μ) & Wheel Slip Ratio (λ)
+  {
+    const { ctx, tex } = monitorRight;
+    drawMonitorBase(ctx, 'Road Friction (μ) & Wheel Slip Ratio (λ)');
+
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const slip = i / 100;
+      const px = 45 + slip * 550;
+      const muCurve = state.friction * ((2 * 0.16 * slip) / (0.16 * 0.16 + slip * slip));
+      const py = 345 - (muCurve / 0.95) * 235;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Optimal ABS Slip Point (λ = 0.16)
+    const optX = 45 + 0.16 * 550;
+    const optY = 345 - (state.friction / 0.95) * 235;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(optX, optY, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 15px Consolas, monospace';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`Road μ: ${state.friction.toFixed(2)}  |  Slip λ: 0.16`, 36, 395);
+    tex.needsUpdate = true;
+  }
+}
+
+// --- Physics Calculation Engine ---
+function calculatePhysics() {
+  const ev = EV_PRESETS[state.evKey];
+  const v0 = state.speedKmh / 3.6; // m/s
+  const g = 9.81;
+
+  // 1. Kinetic Energy (J -> kJ)
+  const ekJoules = 0.5 * ev.mass * v0 * v0;
+  const ekKj = ekJoules / 1000;
+
+  // 2. Total Braking Force limited by road adhesion (μ * m * g)
+  const fAdhesion = state.friction * ev.mass * g;
+  const fDemand = fAdhesion * (state.intensity / 100) * 1.08;
+  const fTotal = Math.min(fAdhesion * 0.96, Math.max(1200, fDemand));
+
+  // 3. Regen Motor Force (capped by PMSM kW rating & high-SoC derating)
+  const socAcceptance = state.soc > 85 ? Math.max(0.25, (100 - state.soc) / 15) : 1.0;
+  const maxMotorForce = (ev.powerKw * 1000) / Math.max(v0, 4.5);
+  const optFactor = state.optimized ? 0.96 : 0.82;
+  const fRegen = Math.min(fTotal * 0.85, maxMotorForce * socAcceptance * optFactor);
+
+  // 4. Mechanical Hydraulic Caliper Blend
+  const fMech = Math.max(0, fTotal - fRegen);
+  const splitPct = (fRegen / fTotal) * 100;
+
+  // Power, Stopping Distance, Energy Recovered & Rotor Thermal Drop
+  const powerKw = (fRegen * v0) / 1000;
+  const decel = fTotal / ev.mass;
+  const stopDist = (v0 * v0) / (2 * decel);
+  const efficiency = Math.min(82, splitPct * 0.812);
+  const energyWh = (ekJoules * (efficiency / 100)) / 3600;
+  const thermalReduction = splitPct * 0.681;
+  const deltaT = 21.7 * (1 - thermalReduction / 100);
+  const peakTemp = Math.round(55 + deltaT);
+
+  state.results = {
+    ekKj,
+    fAdhesion,
+    fTotal,
+    fRegen,
+    fMech,
+    splitPct,
+    powerKw,
+    stopDist,
+    efficiency,
+    energyWh,
+    thermalReduction,
+    deltaT,
+    peakTemp
   };
 
-  const DRIVE_CYCLES = {
-    midc: { badge: 'MIDC-OPT', label: 'MIDC Urban/Extra-Urban', gradeRad: 0, optBonus: 1.04 },
-    bengaluru: { badge: 'BLR-STOPGO', label: 'Bengaluru Stop-and-Go', gradeRad: 0, optBonus: 1.08 },
-    monsoon: { badge: 'MONSOON-ABS', label: 'Mumbai Monsoon Wet', gradeRad: 0, optBonus: 0.96 },
-    ghat: { badge: 'GHAT-DESCENT', label: 'Western Ghats -6% Grade', gradeRad: -0.06, optBonus: 1.12 }
-  };
+  // Update DOM Readouts
+  document.getElementById('res-split').textContent = `${splitPct.toFixed(1)} %`;
+  document.getElementById('res-power').textContent = `${powerKw.toFixed(1)} kW`;
+  document.getElementById('res-eff').textContent = `${efficiency.toFixed(1)} %`;
+  document.getElementById('res-dist').textContent = `${stopDist.toFixed(1)} m`;
+  document.getElementById('res-thermal').textContent = `-${thermalReduction.toFixed(1)} %`;
+  document.getElementById('res-energy').textContent = `${energyWh.toFixed(1)} Wh`;
 
-  const PART_INFO = {
-    wheel: {
-      title: 'Wheel & Ventilated Rotor',
-      tag: 'ROTATING',
-      desc: 'Transfers tire-road braking torque and dissipates residual thermal energy via radial vents.'
-    },
-    caliper: {
-      title: 'Hydraulic Brake Caliper',
-      tag: 'FRICTION BLEND',
-      desc: 'Supplies blended mechanical clamping force when pedal demand or SoC exceeds regen capacity.'
-    },
-    motor: {
-      title: 'PMSM Traction Motor',
-      tag: 'REGEN ACTIVE',
-      desc: 'Operates as a 3-phase generator during deceleration, converting kinetic energy into electrical power.'
-    },
-    inverter: {
-      title: 'Bi-Directional Inverter',
-      tag: 'AC / DC',
-      desc: 'Rectifies 3-phase AC motor output into controlled DC charging current for the high-voltage bus.'
-    },
-    battery: {
-      title: 'LFP High-Voltage Pack',
-      tag: 'STORAGE',
-      desc: 'Stores recovered energy subject to State of Charge (SoC) charge-acceptance limits.'
+  document.getElementById('phys-ek').textContent = `${ekKj.toFixed(1)} kJ`;
+  document.getElementById('phys-ek-sub').textContent = `0.5 × ${ev.mass} kg × (${v0.toFixed(1)} m/s)²`;
+
+  document.getElementById('phys-fb').textContent = `${Math.round(fTotal).toLocaleString()} N`;
+  document.getElementById('phys-fb-sub').textContent = `Adhesion Limit μ·m·g = ${Math.round(fAdhesion).toLocaleString()} N`;
+
+  document.getElementById('phys-fregen').textContent = `${Math.round(fRegen).toLocaleString()} N`;
+  document.getElementById('phys-fregen-sub').textContent = `SoC Acceptance: ${Math.round(socAcceptance * 100)}% • PMSM ${ev.powerKw} kW Cap`;
+
+  document.getElementById('phys-fmech').textContent = `${Math.round(fMech).toLocaleString()} N`;
+
+  document.getElementById('phys-temp').textContent = `+${deltaT.toFixed(1)} °C`;
+  document.getElementById('phys-temp-sub').textContent = `Rotor Peak Temp: ${peakTemp}°C (Saved ${Math.round(thermalReduction)}%)`;
+
+  document.getElementById('tbl-split').textContent = `${splitPct.toFixed(1)}%`;
+  document.getElementById('tbl-recov').textContent = `${energyWh.toFixed(1)} Wh`;
+  document.getElementById('tbl-stop').textContent = `${stopDist.toFixed(1)} m`;
+
+  // Update 3D Mini Screen & Wall Monitors
+  const rpm = Math.round((state.speedKmh / 72) * 4872);
+  miniDisplayMat.map.dispose();
+  miniDisplayMat.map = createMiniDisplayTexture(state.speedKmh, rpm);
+  miniDisplayMat.needsUpdate = true;
+
+  socBar.scale.y = Math.max(0.1, state.soc / 100);
+  updateTelemetryScreens();
+}
+
+// --- UI Event Listeners ---
+const sliderSpeed = document.getElementById('slider-speed');
+const sliderIntensity = document.getElementById('slider-intensity');
+const sliderSoc = document.getElementById('slider-soc');
+const sliderFriction = document.getElementById('slider-friction');
+
+function syncSliders() {
+  state.speedKmh = Number(sliderSpeed.value);
+  state.intensity = Number(sliderIntensity.value);
+  state.soc = Number(sliderSoc.value);
+  state.friction = Number(sliderFriction.value);
+
+  document.getElementById('val-speed').textContent = `${state.speedKmh} km/h`;
+  document.getElementById('val-intensity').textContent = `${state.intensity} %`;
+  document.getElementById('val-soc').textContent = `${state.soc} %`;
+  document.getElementById('val-friction').textContent = state.friction.toFixed(2);
+
+  calculatePhysics();
+}
+
+[sliderSpeed, sliderIntensity, sliderSoc, sliderFriction].forEach((el) => {
+  el.addEventListener('input', syncSliders);
+});
+
+document.getElementById('ev-select').addEventListener('change', (e) => {
+  state.evKey = e.target.value;
+  calculatePhysics();
+  showToast(`Loaded ${EV_PRESETS[state.evKey].name} powertrain parameters`);
+});
+
+document.getElementById('cycle-select').addEventListener('change', (e) => {
+  state.cycleKey = e.target.value;
+  const preset = CYCLE_PRESETS[state.cycleKey];
+  sliderSpeed.value = preset.speed;
+  sliderIntensity.value = preset.intensity;
+  sliderFriction.value = preset.friction;
+  syncSliders();
+  showToast(`Applied ${preset.name} drive cycle & road adhesion profile`);
+});
+
+document.getElementById('btn-pause').addEventListener('click', (e) => {
+  state.paused = !state.paused;
+  e.target.textContent = state.paused ? 'Resume Braking' : 'Pause Braking';
+  showToast(state.paused ? 'Simulation paused for telemetry inspection' : 'Simulation resumed');
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  state.evKey = 'nexon';
+  state.cycleKey = 'midc';
+  document.getElementById('ev-select').value = 'nexon';
+  document.getElementById('cycle-select').value = 'midc';
+  sliderSpeed.value = 72;
+  sliderIntensity.value = 65;
+  sliderSoc.value = 68;
+  sliderFriction.value = 0.72;
+  state.paused = false;
+  document.getElementById('btn-pause').textContent = 'Pause Braking';
+  camera.position.set(0, 2.35, 9.4);
+  controls.target.set(0, 1.35, 0);
+  syncSliders();
+  showToast('Reset VR Regenerative Braking Lab to default MIDC baseline');
+});
+
+// Camera Controls
+document.getElementById('btn-zoom-in').addEventListener('click', () => {
+  camera.position.lerp(controls.target, 0.18);
+});
+document.getElementById('btn-zoom-out').addEventListener('click', () => {
+  const dir = camera.position.clone().sub(controls.target).multiplyScalar(1.2);
+  camera.position.copy(controls.target).add(dir);
+});
+document.getElementById('btn-rot-left').addEventListener('click', () => {
+  const offset = camera.position.clone().sub(controls.target);
+  offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.25);
+  camera.position.copy(controls.target).add(offset);
+});
+document.getElementById('btn-rot-right').addEventListener('click', () => {
+  const offset = camera.position.clone().sub(controls.target);
+  offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.25);
+  camera.position.copy(controls.target).add(offset);
+});
+
+// Component Focus Pills
+const FOCUS_TARGETS = {
+  wheel: { pos: [-3.2, 1.85, 4.2], target: [-3.7, 1.35, 0] },
+  caliper: { pos: [-3.1, 2.2, 3.8], target: [-3.7, 1.8, 0] },
+  motor: { pos: [-1.35, 1.8, 4.5], target: [-1.35, 1.15, 0] },
+  inverter: { pos: [0.95, 1.75, 4.5], target: [0.95, 0.95, 0] },
+  battery: { pos: [3.45, 1.75, 4.5], target: [3.55, 0.95, 0] }
+};
+
+document.querySelectorAll('.pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    const cfg = FOCUS_TARGETS[pill.dataset.focus];
+    if (cfg) {
+      camera.position.set(...cfg.pos);
+      controls.target.set(...cfg.target);
     }
-  };
+  });
+});
 
-  const state = {
-    evKey: 'nexon',
-    cycleKey: 'midc',
-    speedKmh: 72,
-    pedalPct: 65,
-    socPct: 68,
-    muRoad: 0.72,
-    isPaused: false,
-    isOptimized: true,
-    vrMode: false,
-    selectedPart: null,
-    results: {}
-  };
+// Optimize & Calculate Button
+document.getElementById('btn-optimize').addEventListener('click', () => {
+  state.optimized = true;
+  calculatePhysics();
+  showToast(
+    `AI-Optimized Split: ${state.results.splitPct.toFixed(1)}% Regen • +${state.results.energyWh.toFixed(1)} Wh`
+  );
+});
 
-  const dom = {
-    rightViewport: document.getElementById('right-viewport'),
-    selectEv: document.getElementById('select-ev'),
-    selectCycle: document.getElementById('select-cycle'),
-    sliderSpeed: document.getElementById('slider-speed'),
-    sliderPedal: document.getElementById('slider-pedal'),
-    sliderSoc: document.getElementById('slider-soc'),
-    sliderMu: document.getElementById('slider-mu'),
-    valSpeed: document.getElementById('val-speed'),
-    valPedal: document.getElementById('val-pedal'),
-    valSoc: document.getElementById('val-soc'),
-    valMu: document.getElementById('val-mu'),
-    btnToggleSim: document.getElementById('btn-toggle-sim'),
-    btnResetLab: document.getElementById('btn-reset-lab'),
-    btnZoomIn: document.getElementById('btn-zoom-in'),
-    btnZoomOut: document.getElementById('btn-zoom-out'),
-    btnRotLeft: document.getElementById('btn-rot-left'),
-    btnRotRight: document.getElementById('btn-rot-right'),
-    btnOptimize: document.getElementById('btn-optimize'),
-    btnWebXR: document.getElementById('btn-webxr'),
-    btnExitVr: document.getElementById('btn-exit-vr'),
-    vrHudOverlay: document.getElementById('vr-hud-overlay'),
-    regimeBadge: document.getElementById('regime-badge'),
-    resSplit: document.getElementById('res-split'),
-    resPower: document.getElementById('res-power'),
-    resEff: document.getElementById('res-eff'),
-    resDist: document.getElementById('res-dist'),
-    resThermal: document.getElementById('res-thermal'),
-    resEnergyWh: document.getElementById('res-energy-wh'),
-    calcEk: document.getElementById('calc-ek'),
-    calcEkFormula: document.getElementById('calc-ek-formula'),
-    calcFb: document.getElementById('calc-fb'),
-    calcFbFormula: document.getElementById('calc-fb-formula'),
-    calcFregen: document.getElementById('calc-fregen'),
-    calcFregenFormula: document.getElementById('calc-fregen-formula'),
-    calcFmech: document.getElementById('calc-fmech'),
-    calcFmechFormula: document.getElementById('calc-fmech-formula'),
-    calcDt: document.getElementById('calc-dt'),
-    calcDtFormula: document.getElementById('calc-dt-formula'),
-    tblConvDist: document.getElementById('tbl-conv-dist'),
-    tblStdDist: document.getElementById('tbl-std-dist'),
-    tblOptDist: document.getElementById('tbl-opt-dist'),
-    tblStdWh: document.getElementById('tbl-std-wh'),
-    tblOptWh: document.getElementById('tbl-opt-wh'),
-    tblStdWear: document.getElementById('tbl-std-wear'),
-    tblOptWear: document.getElementById('tbl-opt-wear'),
-    tblConvSlip: document.getElementById('tbl-conv-slip'),
-    tblStdSlip: document.getElementById('tbl-std-slip'),
-    tblOptSlip: document.getElementById('tbl-opt-slip'),
-    tooltip: document.getElementById('component-tooltip'),
-    tooltipTitle: document.getElementById('tooltip-title'),
-    tooltipTag: document.getElementById('tooltip-tag'),
-    tooltipDesc: document.getElementById('tooltip-desc'),
-    tooltipMetric: document.getElementById('tooltip-metric'),
-    toastText: document.getElementById('toast-text'),
-    partPills: Array.from(document.querySelectorAll('.part-pill'))
-  };
-
-  function setToast(msg) {
-    if (dom.toastText) dom.toastText.textContent = msg;
+// WebXR VR Session Handler
+document.getElementById('btn-webxr').addEventListener('click', async () => {
+  if (!navigator.xr) {
+    showToast('WebXR not detected in browser — install WebXR Emulator or use VR headset');
+    return;
   }
-
-  function computePhysics() {
-    const ev = EV_PROFILES[state.evKey];
-    const cycle = DRIVE_CYCLES[state.cycleKey];
-    const g = 9.81;
-    const vMs = state.speedKmh / 3.6;
-    const pedal = state.pedalPct / 100;
-    const soc = state.socPct / 100;
-    const mu = state.muRoad;
-
-    const kineticEnergyJ = 0.5 * ev.massKg * vMs * vMs;
-    const kineticEnergyKj = kineticEnergyJ / 1000;
-
-    const adhesionLimitN = mu * ev.massKg * g * Math.cos(cycle.gradeRad);
-    const gradeForceN = ev.massKg * g * Math.sin(cycle.gradeRad);
-    const aeroDragN = 0.5 * 1.225 * ev.aeroCdA * vMs * vMs;
-    const rollResistN = ev.crr * ev.massKg * g;
-
-    const targetDecelMs2 = (0.12 + pedal * 0.72) * g * Math.min(1, mu / 0.75);
-    const requestedForceN = Math.max(400, ev.massKg * targetDecelMs2 + gradeForceN);
-    const totalBrakeForceN = Math.min(requestedForceN, adhesionLimitN * 0.94);
-
-    const socDerateFactor = soc > 0.92 ? Math.max(0.15, (1.0 - soc) / 0.08) : 1.0;
-    const wheelOmega = vMs / ev.wheelRadiusM;
-    const motorRpm = Math.round((wheelOmega * ev.gearRatio * 60) / (2 * Math.PI));
-    const wheelRpm = Math.round((wheelOmega * 60) / (2 * Math.PI));
-
-    const maxMotorTorqueAtSpeed = Math.min(
-      ev.motorMaxTorqueNm,
-      (ev.motorMaxPowerKw * 1000) / Math.max(wheelOmega * ev.gearRatio, 15)
-    );
-    const maxRegenWheelForceN = (maxMotorTorqueAtSpeed * ev.gearRatio) / ev.wheelRadiusM;
-
-    const optMultiplier = state.isOptimized ? cycle.optBonus : 0.76;
-    const desiredRegenForceN = totalBrakeForceN * Math.min(0.82, (0.58 + (1 - pedal) * 0.25) * optMultiplier) * socDerateFactor;
-    const regenForceN = Math.max(0, Math.min(desiredRegenForceN, maxRegenWheelForceN, totalBrakeForceN));
-    const frictionForceN = Math.max(0, totalBrakeForceN - regenForceN);
-
-    const regenSplitPct = totalBrakeForceN > 0 ? (regenForceN / totalBrakeForceN) * 100 : 0;
-    const recoveredPowerKw = (regenForceN * vMs * 0.84) / 1000;
-
-    const effectiveDecel = Math.max(0.8, (totalBrakeForceN + aeroDragN + rollResistN) / ev.massKg);
-    const stoppingDistanceM = (vMs * vMs) / (2 * effectiveDecel);
-
-    const baseRecoveryRatio = (regenForceN / Math.max(totalBrakeForceN + aeroDragN + rollResistN, 1)) * 0.68 * cycle.optBonus;
-    const efficiencyPct = Math.min(58, Math.max(4, baseRecoveryRatio * 100));
-    const energyRecoveredWh = (kineticEnergyJ * (efficiencyPct / 100) * 0.78) / 3600;
-
-    const rotorMassKg = state.evKey === 'bus' ? 18.0 : 9.2;
-    const specificHeatCastIron = 460; // J/(kg·°C)
-    const frictionEnergyJ = frictionForceN * stoppingDistanceM * 0.55;
-    const discTempRiseC = frictionEnergyJ / (rotorMassKg * specificHeatCastIron);
-    const discTempC = Math.round(78 + discTempRiseC);
-    const thermalReductionPct = -(regenSplitPct * 0.68);
-
-    const slipRatio = Math.min(0.22, Math.max(0.03, (totalBrakeForceN / Math.max(adhesionLimitN, 1)) * 0.11));
-    const regenTorqueNm = Math.round((regenForceN * ev.wheelRadiusM) / ev.gearRatio);
-    const frictionTorqueNm = Math.round(frictionForceN * ev.wheelRadiusM);
-
-    const convDistM = (vMs * vMs) / (2 * Math.max(0.7, (adhesionLimitN * Math.min(0.88, 0.25 + pedal * 0.75)) / ev.massKg));
-    const stdDistM = convDistM * 0.978;
-    const stdWh = energyRecoveredWh * 0.72;
-    const stdWearPct = Math.max(8, Math.abs(thermalReductionPct) * 0.73);
-
-    const convSlipSafety = Math.max(60, Math.min(94, Math.round(92 - (pedal * 22) - ((0.75 - mu) * 35))));
-    const stdSlipSafety = Math.min(97, convSlipSafety + 4);
-    const optSlipSafety = Math.min(99, stdSlipSafety + (state.isOptimized ? 9 : 2));
-
-    state.results = {
-      vMs,
-      kineticEnergyKj,
-      totalBrakeForceN,
-      adhesionLimitN,
-      regenForceN,
-      frictionForceN,
-      regenSplitPct,
-      recoveredPowerKw,
-      efficiencyPct,
-      stoppingDistanceM,
-      thermalReductionPct,
-      energyRecoveredWh,
-      discTempRiseC,
-      discTempC,
-      motorRpm,
-      wheelRpm,
-      slipRatio,
-      socDerated: soc > 0.92,
-      regenTorqueNm,
-      frictionTorqueNm,
-      convDistM,
-      stdDistM,
-      stdWh,
-      stdWearPct,
-      convSlipSafety,
-      stdSlipSafety,
-      optSlipSafety
-    };
-  }
-
-  function updateUI() {
-    const r = state.results;
-    const ev = EV_PROFILES[state.evKey];
-    const cycle = DRIVE_CYCLES[state.cycleKey];
-
-    dom.valSpeed.textContent = `${state.speedKmh} km/h`;
-    dom.valPedal.textContent = `${state.pedalPct} %`;
-    dom.valSoc.textContent = `${state.socPct} %`;
-    dom.valMu.textContent = state.muRoad.toFixed(2);
-
-    dom.regimeBadge.textContent = state.isOptimized ? cycle.badge : `${cycle.badge}-BASE`;
-    dom.resSplit.textContent = `${r.regenSplitPct.toFixed(1)} %`;
-    dom.resPower.textContent = `${r.recoveredPowerKw.toFixed(1)} kW`;
-    dom.resEff.textContent = `${r.efficiencyPct.toFixed(1)} %`;
-    dom.resDist.textContent = `${r.stoppingDistanceM.toFixed(1)} m`;
-    dom.resThermal.textContent = `${r.thermalReductionPct.toFixed(1)} %`;
-    dom.resEnergyWh.textContent = `${r.energyRecoveredWh.toFixed(1)} Wh`;
-
-    dom.calcEk.textContent = `${r.kineticEnergyKj.toFixed(1)} kJ`;
-    dom.calcEkFormula.textContent = `0.5 × ${ev.massKg} kg × (${r.vMs.toFixed(1)} m/s)²`;
-
-    dom.calcFb.textContent = `${Math.round(r.totalBrakeForceN).toLocaleString()} N`;
-    dom.calcFbFormula.textContent = `Adhesion Limit μ·m·g = ${Math.round(r.adhesionLimitN).toLocaleString()} N`;
-
-    dom.calcFregen.textContent = `${Math.round(r.regenForceN).toLocaleString()} N`;
-    dom.calcFregenFormula.textContent = r.socDerated
-      ? `SoC > 92% Derated • ${r.regenTorqueNm} Nm PMSM`
-      : `SoC Acceptance: 100% • ${r.regenTorqueNm} Nm PMSM`;
-
-    dom.calcFmech.textContent = `${Math.round(r.frictionForceN).toLocaleString()} N`;
-    dom.calcFmechFormula.textContent = `Hydraulic Caliper Blend (${r.frictionTorqueNm} Nm)`;
-
-    dom.calcDt.textContent = `+${r.discTempRiseC.toFixed(1)} °C`;
-    dom.calcDtFormula.textContent = `Rotor Peak ~${r.discTempC}°C • ${r.motorRpm.toLocaleString()} RPM`;
-
-    dom.tblConvDist.textContent = `${r.convDistM.toFixed(1)} m`;
-    dom.tblStdDist.textContent = `${r.stdDistM.toFixed(1)} m`;
-    dom.tblOptDist.textContent = `${r.stoppingDistanceM.toFixed(1)} m`;
-    dom.tblStdWh.textContent = `${r.stdWh.toFixed(1)} Wh`;
-    dom.tblOptWh.textContent = `${r.energyRecoveredWh.toFixed(1)} Wh`;
-    dom.tblStdWear.textContent = `${r.stdWearPct.toFixed(1)} %`;
-    dom.tblOptWear.textContent = `${Math.abs(r.thermalReductionPct).toFixed(1)} %`;
-    dom.tblConvSlip.textContent = `${r.convSlipSafety}%`;
-    dom.tblStdSlip.textContent = `${r.stdSlipSafety}%`;
-    dom.tblOptSlip.textContent = `${r.optSlipSafety}%`;
-
-    if (state.selectedPart) {
-      updateTooltipContent(state.selectedPart);
+  try {
+    const supported = await navigator.xr.isSessionSupported('immersive-vr');
+    if (!supported) {
+      showToast('Immersive VR headset not connected — check WebXR Emulator tab');
+      return;
     }
+    const session = await navigator.xr.requestSession('immersive-vr', {
+      optionalFeatures: ['local-floor', 'bounded-floor']
+    });
+    renderer.xr.setSession(session);
+    showToast('Entered WebXR Immersive VR Mode');
+  } catch (err) {
+    showToast(`WebXR session notice: ${err.message}`);
+  }
+});
+
+function showToast(msg) {
+  document.getElementById('toast-text').textContent = msg;
+}
+
+// --- Animation Loop ---
+const clock = new THREE.Clock();
+
+function drawOscilloscope(time) {
+  oscCtx.fillStyle = '#041219';
+  oscCtx.fillRect(0, 0, 512, 256);
+
+  oscCtx.strokeStyle = 'rgba(0, 230, 118, 0.16)';
+  oscCtx.lineWidth = 1;
+  for (let x = 0; x <= 512; x += 32) {
+    oscCtx.beginPath();
+    oscCtx.moveTo(x, 0);
+    oscCtx.lineTo(x, 256);
+    oscCtx.stroke();
+  }
+  for (let y = 0; y <= 256; y += 32) {
+    oscCtx.beginPath();
+    oscCtx.moveTo(0, y);
+    oscCtx.lineTo(512, y);
+    oscCtx.stroke();
   }
 
-  function updateTooltipContent(partKey) {
-    const info = PART_INFO[partKey];
-    const r = state.results;
-    if (!info) return;
-    dom.tooltipTitle.textContent = info.title;
-    dom.tooltipTag.textContent = info.tag;
-    dom.tooltipDesc.textContent = info.desc;
+  oscCtx.fillStyle = '#00e676';
+  oscCtx.font = 'bold 18px Consolas, monospace';
+  oscCtx.fillText(`BMS WAVE | +${state.results.powerKw?.toFixed(1) || '88.8'} kW`, 18, 28);
 
-    const metrics = {
-      wheel: `Wheel Speed: ${r.wheelRpm} RPM • Slip: ${(r.slipRatio * 100).toFixed(1)}%`,
-      caliper: `Friction Force: ${Math.round(r.frictionForceN)} N • Rotor: +${r.discTempRiseC.toFixed(1)}°C`,
-      motor: `Regen Torque: ${r.regenTorqueNm} Nm • ${r.motorRpm.toLocaleString()} RPM`,
-      inverter: `Recovered Power: ${r.recoveredPowerKw.toFixed(1)} kW • Split: ${r.regenSplitPct.toFixed(1)}%`,
-      battery: `SoC: ${state.socPct}% • Recovered: ${r.energyRecoveredWh.toFixed(1)} Wh`
-    };
-    dom.tooltipMetric.textContent = metrics[partKey] || '';
+  oscCtx.strokeStyle = '#00e676';
+  oscCtx.lineWidth = 4;
+  oscCtx.beginPath();
+  for (let x = 0; x <= 512; x += 6) {
+    const y = 142 + Math.sin(x * 0.032 + time * 4) * 34 * Math.cos(x * 0.01 - time * 1.5);
+    if (x === 0) oscCtx.moveTo(x, y);
+    else oscCtx.lineTo(x, y);
+  }
+  oscCtx.stroke();
+  oscTex.needsUpdate = true;
+}
+
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta();
+  const elapsed = clock.getElapsedTime();
+
+  if (!state.paused) {
+    const angularVel = (state.speedKmh / 72) * 4.5;
+    wheelGroup.rotation.x -= angularVel * dt;
+    shaft.rotation.x -= angularVel * dt;
+
+    pulseNodes.forEach((p) => {
+      p.offset = (p.offset + dt * 0.55) % 1;
+      const pt = p.curve.getPointAt(p.offset);
+      p.mesh.position.copy(pt);
+    });
+
+    drawOscilloscope(elapsed);
   }
 
-  // =========================================================================
-  // THREE.JS 3D VIRTUAL TEST BENCH
-  // =========================================================================
-  let scene, camera, renderer, controls;
-  let wheelGroup, rotorMesh, caliperMesh, motorMesh, inverterMesh, batteryMesh;
-  const partMeshes = {};
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
+  controls.update();
+  renderer.render(scene, camera);
+});
 
-  function initThreeScene() {
-    const width = dom.rightViewport.clientWidth || 800;
-    const height = dom.rightViewport.clientHeight || 600;
+window.addEventListener('resize', () => {
+  const w = canvas.parentElement.clientWidth;
+  const h = canvas.parentElement.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
 
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050a14);
-    scene.fog = new THREE.FogExp2(0x050a14, 0.028);
-
-    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(5.6, 3.3, 6.2);
-
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    dom.rightViewport.appendChild(renderer.domElement);
-
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.target.set(0.3, 0.8, 0);
-    controls.minDistance = 2.4;
-    controls.maxDistance = 15;
-
-    const ambient = new THREE.AmbientLight(0x8ab4f8, 0.75);
-    scene.add(ambient);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
-    keyLight.position.set(6, 10, 7);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.PointLight(0x00a8ff, 1.8, 18);
-    rimLight.position.set(-4, 3, -3);
-    scene.add(rimLight);
-
-    const grid = new THREE.GridHelper(20, 28, 0x18345c, 0x0d1d33);
-    scene.add(grid);
-
-    // Test Bench Base Chassis
-    const benchMat = new THREE.MeshStandardMaterial({ color: 0x0d1b2e, metalness: 0.7, roughness: 0.35 });
-    const benchBase = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.22, 3.2), benchMat);
-    benchBase.position.set(0.5, 0.11, 0);
-    scene.add(benchBase);
-
-    // 1. Wheel & Rotor Assembly
-    wheelGroup = new THREE.Group();
-    wheelGroup.position.set(-1.6, 1.25, 0);
-    wheelGroup.rotation.z = Math.PI / 2;
-
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.85, metalness: 0.1 });
-    const tireMesh = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.28, 20, 40), tireMat);
-    wheelGroup.add(tireMesh);
-
-    const rotorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25, emissive: 0x000000 });
-    rotorMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 32), rotorMat);
-    wheelGroup.add(rotorMesh);
-
-    const spokeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 });
-    for (let i = 0; i < 5; i++) {
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.85), spokeMat);
-      const angle = (i / 5) * Math.PI * 2;
-      spoke.position.set(Math.cos(angle) * 0.42, 0.06, Math.sin(angle) * 0.42);
-      spoke.rotation.y = -angle;
-      wheelGroup.add(spoke);
-    }
-    scene.add(wheelGroup);
-    partMeshes.wheel = [tireMesh, rotorMesh];
-
-    // 2. Hydraulic Caliper
-    const caliperMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.35 });
-    caliperMesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.52, 0.36), caliperMat);
-    caliperMesh.position.set(-1.6, 1.72, 0.48);
-    scene.add(caliperMesh);
-    partMeshes.caliper = [caliperMesh];
-
-    // Drive Shaft
-    const shaftMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.2 });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.2, 20), shaftMat);
-    shaft.rotation.z = Math.PI / 2;
-    shaft.position.set(-0.5, 1.25, 0);
-    scene.add(shaft);
-
-    // 3. PMSM Traction Motor
-    const motorMat = new THREE.MeshStandardMaterial({ color: 0x00a8ff, metalness: 0.65, roughness: 0.28, emissive: 0x002b44 });
-    motorMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.15, 28), motorMat);
-    motorMesh.rotation.z = Math.PI / 2;
-    motorMesh.position.set(1.0, 1.25, 0);
-    scene.add(motorMesh);
-    partMeshes.motor = [motorMesh];
-
-    // 4. Bi-Directional Inverter
-    const invMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.35, emissive: 0x062436 });
-    inverterMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.55, 0.85), invMat);
-    inverterMesh.position.set(2.35, 1.0, -0.45);
-    scene.add(inverterMesh);
-    partMeshes.inverter = [inverterMesh];
-
-    // 5. LFP Battery Pack
-    const battMat = new THREE.MeshStandardMaterial({ color: 0x0f291e, metalness: 0.4, roughness: 0.4, emissive: 0x00e676, emissiveIntensity: 0.18 });
-    batteryMesh = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.45, 1.1), battMat);
-    batteryMesh.position.set(2.45, 0.45, 0.85);
-    scene.add(batteryMesh);
-    partMeshes.battery = [batteryMesh];
-
-    window.addEventListener('resize', handleResize);
-    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
-  }
-
-  function highlightPart(partKey) {
-    state.selectedPart = partKey;
-    dom.partPills.forEach((btn) => {
-      const active = btn.dataset.part === partKey;
-      btn.classList.toggle('border-[#00e676]', active);
-      btn.classList.toggle('text-[#00e676]', active);
-    });
-
-    Object.entries(partMeshes).forEach(([key, meshes]) => {
-      meshes.forEach((m) => {
-        if (m.material && m.material.emissive) {
-          m.material.emissiveIntensity = key === partKey ? 0.65 : (key === 'battery' ? 0.18 : 0.08);
-        }
-      });
-    });
-
-    if (partKey) {
-      updateTooltipContent(partKey);
-      dom.tooltip.classList.remove('hidden');
-    } else {
-      dom.tooltip.classList.add('hidden');
-    }
-  }
-
-  function handlePointerDown(event) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-
-    const targets = Object.values(partMeshes).flat();
-    const hits = raycaster.intersectObjects(targets, false);
-    if (hits.length > 0) {
-      const hitObj = hits[0].object;
-      const foundKey = Object.keys(partMeshes).find((k) => partMeshes[k].includes(hitObj));
-      if (foundKey) {
-        highlightPart(foundKey);
-        setToast(`Inspecting ${PART_INFO[foundKey].title}`);
-      }
-    }
-  }
-
-  function handleResize() {
-    if (!renderer || !camera) return;
-    const width = dom.rightViewport.clientWidth || 800;
-    const height = dom.rightViewport.clientHeight || 600;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
-  }
-
-  function animate(now) {
-    requestAnimationFrame(animate);
-    const t = (now || 0) * 0.001;
-
-    if (!state.isPaused && wheelGroup) {
-      const angularSpeed = (state.results.vMs || 20) / 0.315;
-      wheelGroup.rotation.y += angularSpeed * 0.012;
-    }
-
-    if (rotorMesh && rotorMesh.material) {
-      const heatFactor = Math.min(1, Math.max(0, (state.results.discTempRiseC || 10) / 45));
-      rotorMesh.material.emissive.setRGB(heatFactor * 0.9, heatFactor * 0.2, 0.0);
-      rotorMesh.material.emissiveIntensity = heatFactor * 0.7;
-    }
-
-    if (motorMesh && motorMesh.material) {
-      const pulse = 0.25 + 0.15 * Math.sin(t * 6);
-      motorMesh.material.emissiveIntensity = state.selectedPart === 'motor' ? 0.65 : pulse;
-    }
-
-    if (controls) controls.update();
-    if (renderer && scene && camera) renderer.render(scene, camera);
-  }
-
-  // =========================================================================
-  // EVENT BINDINGS
-  // =========================================================================
-  function bindEvents() {
-    const syncAndRecalc = (msg) => {
-      computePhysics();
-      updateUI();
-      if (msg) setToast(msg);
-    };
-
-    dom.selectEv.addEventListener('change', (e) => {
-      state.evKey = e.target.value;
-      syncAndRecalc(`Loaded ${EV_PROFILES[state.evKey].name} parameters`);
-    });
-
-    dom.selectCycle.addEventListener('change', (e) => {
-      state.cycleKey = e.target.value;
-      syncAndRecalc(`Switched to ${DRIVE_CYCLES[state.cycleKey].label}`);
-    });
-
-    dom.sliderSpeed.addEventListener('input', (e) => {
-      state.speedKmh = Number(e.target.value);
-      syncAndRecalc();
-    });
-
-    dom.sliderPedal.addEventListener('input', (e) => {
-      state.pedalPct = Number(e.target.value);
-      syncAndRecalc();
-    });
-
-    dom.sliderSoc.addEventListener('input', (e) => {
-      state.socPct = Number(e.target.value);
-      syncAndRecalc();
-    });
-
-    dom.sliderMu.addEventListener('input', (e) => {
-      state.muRoad = Number(e.target.value);
-      syncAndRecalc();
-    });
-
-    dom.btnToggleSim.addEventListener('click', () => {
-      state.isPaused = !state.isPaused;
-      dom.btnToggleSim.textContent = state.isPaused ? 'Resume Braking' : 'Pause Braking';
-      setToast(state.isPaused ? '3D braking rotation paused' : '3D braking rotation resumed');
-    });
-
-    dom.btnResetLab.addEventListener('click', () => {
-      state.evKey = 'nexon';
-      state.cycleKey = 'midc';
-      state.speedKmh = 72;
-      state.pedalPct = 65;
-      state.socPct = 68;
-      state.muRoad = 0.72;
-      state.isPaused = false;
-      state.isOptimized = true;
-
-      dom.selectEv.value = 'nexon';
-      dom.selectCycle.value = 'midc';
-      dom.sliderSpeed.value = '72';
-      dom.sliderPedal.value = '65';
-      dom.sliderSoc.value = '68';
-      dom.sliderMu.value = '0.72';
-      dom.btnToggleSim.textContent = 'Pause Braking';
-      highlightPart(null);
-      camera.position.set(5.6, 3.3, 6.2);
-      controls.target.set(0.3, 0.8, 0);
-
-      syncAndRecalc('Lab parameters and camera reset to defaults');
-    });
-
-    dom.btnZoomIn.addEventListener('click', () => {
-      const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
-      if (dir.length() > controls.minDistance + 0.3) {
-        dir.multiplyScalar(0.84);
-        camera.position.copy(controls.target).add(dir);
-      }
-    });
-
-    dom.btnZoomOut.addEventListener('click', () => {
-      const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
-      if (dir.length() < controls.maxDistance - 0.3) {
-        dir.multiplyScalar(1.18);
-        camera.position.copy(controls.target).add(dir);
-      }
-    });
-
-    const rotateCameraYaw = (deltaAngle) => {
-      const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
-      offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), deltaAngle);
-      camera.position.copy(controls.target).add(offset);
-    };
-
-    dom.btnRotLeft.addEventListener('click', () => rotateCameraYaw(-0.22));
-    dom.btnRotRight.addEventListener('click', () => rotateCameraYaw(0.22));
-
-    dom.btnOptimize.addEventListener('click', () => {
-      state.isOptimized = true;
-      syncAndRecalc('Calculated optimal Indian torque split & updated 3D telemetry');
-    });
-
-    dom.btnWebXR.addEventListener('click', () => {
-      state.vrMode = true;
-      dom.vrHudOverlay.classList.remove('hidden');
-      setToast('VR Visor HUD enabled — drag or scroll to inspect');
-    });
-
-    dom.btnExitVr.addEventListener('click', () => {
-      state.vrMode = false;
-      dom.vrHudOverlay.classList.add('hidden');
-      setToast('Exited VR Visor HUD');
-    });
-
-    dom.partPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        const key = pill.dataset.part;
-        const next = state.selectedPart === key ? null : key;
-        highlightPart(next);
-        if (next) setToast(`Selected ${PART_INFO[next].title}`);
-      });
-    });
-  }
-
-  initThreeScene();
-  bindEvents();
-  computePhysics();
-  updateUI();
-  animate(0);
-})();
+// Initialize
+calculatePhysics();

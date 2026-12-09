@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VR Regenerative Braking Lab — Indian EV Drive Cycle & Braking Optimization</title>
+  <link rel="stylesheet" href="./css/main.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- Left Control Panel -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="3" x2="12" y2="9"/>
+            <line x1="12" y1="15" x2="12" y2="21"/>
+            <line x1="3" y1="12" x2="9" y2="12"/>
+            <line x1="15" y1="12" x2="21" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VR Regenerative Braking Lab</h1>
+          <p class="subtitle">Indian EV Drive Cycle &amp; Braking Optimization</p>
+        </div>
+      </div>
+
+      <!-- Configuration Card -->
+      <section class="panel-card">
+        <h2 class="section-label">INDIAN EV &amp; DRIVE CYCLE CONFIGURATION</h2>
+
+        <label class="field-label" for="ev-select">Indian EV Segment / Vehicle Mass</label>
+        <div class="select-wrap">
+          <select id="ev-select">
+            <option value="nexon" selected>Tata Nexon EV (1,400 kg • 95 kW PMSM)</option>
+            <option value="zs">MG ZS EV (1,620 kg • 130 kW PMSM)</option>
+            <option value="xuv400">Mahindra XUV400 (1,580 kg • 110 kW PMSM)</option>
+            <option value="tiago">Tata Tiago EV (1,235 kg • 55 kW PMSM)</option>
+          </select>
+        </div>
+
+        <label class="field-label" for="cycle-select">Indian Drive Cycle / Road Condition</label>
+        <div class="select-wrap">
+          <select id="cycle-select">
+            <option value="midc" selected>MIDC (Modified Indian Driving Cycle)</option>
+            <option value="urban">IDC Urban Stop-and-Go Traffic</option>
+            <option value="highway">NH-44 High-Speed Cruise Braking</option>
+            <option value="monsoon">Wet Monsoon Asphalt (Low μ)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Experiment Parameters -->
+      <section class="panel-section">
+        <h2 class="section-label">EXPERIMENT PARAMETERS</h2>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Initial Vehicle Speed (v₀):</span>
+            <span class="val-cyan" id="val-speed">72 km/h</span>
+          </div>
+          <input type="range" id="slider-speed" min="20" max="140" value="72" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Braking Intensity / Pedal Demand:</span>
+            <span class="val-cyan" id="val-intensity">65 %</span>
+          </div>
+          <input type="range" id="slider-intensity" min="10" max="100" value="65" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Battery State of Charge (SoC):</span>
+            <span class="val-cyan" id="val-soc">68 %</span>
+          </div>
+          <input type="range" id="slider-soc" min="10" max="100" value="68" step="1" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Road Friction (μ):</span>
+            <span class="val-cyan" id="val-friction">0.72</span>
+          </div>
+          <input type="range" id="slider-friction" min="0.25" max="0.95" value="0.72" step="0.01" />
+          <div class="friction-ticks">
+            <span>0.35 Monsoon</span>
+            <span>0.65 City</span>
+            <span>0.85 Dry</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Simulation Controls -->
+      <section class="panel-section">
+        <h2 class="section-label">SIMULATION CONTROLS</h2>
+        <div class="btn-grid-2">
+          <button id="btn-pause" class="btn btn-primary">Pause Braking</button>
+          <button id="btn-reset" class="btn btn-dark">Reset Lab</button>
+        </div>
+      </section>
+
+      <!-- Camera Controls -->
+      <section class="panel-section">
+        <h2 class="section-label">CAMERA CONTROLS</h2>
+        <div class="btn-grid-2">
+          <button id="btn-zoom-in" class="btn btn-dark">Zoom In</button>
+          <button id="btn-zoom-out" class="btn btn-dark">Zoom Out</button>
+          <button id="btn-rot-left" class="btn btn-dark">Rotate Left</button>
+          <button id="btn-rot-right" class="btn btn-dark">Rotate Right</button>
+        </div>
+      </section>
+
+      <!-- Results Analysis -->
+      <section class="panel-section">
+        <h2 class="section-label">RESULTS ANALYSIS</h2>
+        <button id="btn-optimize" class="btn btn-green btn-full">Optimize &amp; Calculate</button>
+        <button id="btn-webxr" class="btn btn-blue btn-full">Enter WebXR VR Mode</button>
+
+        <!-- Braking Analysis Results Card -->
+        <div class="results-card">
+          <div class="results-header">
+            <span>Braking Analysis Results</span>
+            <span class="badge-amber" id="mode-badge">ABS-BLEND</span>
+          </div>
+          <div class="metric-row">
+            <span>Regen Torque Split:</span>
+            <strong class="val-cyan" id="res-split">71.1 %</strong>
+          </div>
+          <div class="metric-row">
+            <span>Recovered Power:</span>
+            <strong class="val-cyan" id="res-power">88.8 kW</strong>
+          </div>
+          <div class="metric-row">
+            <span>Energy Efficiency:</span>
+            <strong class="val-cyan" id="res-eff">57.7 %</strong>
+          </div>
+          <div class="metric-row">
+            <span>Stopping Distance:</span>
+            <strong class="val-cyan" id="res-dist">42.8 m</strong>
+          </div>
+          <div class="metric-row">
+            <span>Thermal Reduction:</span>
+            <strong class="val-green" id="res-thermal">-48.4 %</strong>
+          </div>
+          <div class="metric-row">
+            <span>Energy Recovered:</span>
+            <strong class="val-green" id="res-energy">44.9 Wh</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Physics Calculations -->
+      <section class="panel-section">
+        <div class="section-row-head">
+          <h2 class="section-label">STEP-BY-STEP PHYSICS CALCULATIONS</h2>
+          <span class="unit-tag">SI Units</span>
+        </div>
+
+        <div class="physics-step">
+          <div class="step-top">
+            <span>1. Kinetic Energy (Eₖ = ½mv²)</span>
+            <strong class="val-white" id="phys-ek">280.0 kJ</strong>
+          </div>
+          <div class="step-sub" id="phys-ek-sub">0.5 × 1400 kg × (20.0 m/s)²</div>
+        </div>
+
+        <div class="physics-step">
+          <div class="step-top">
+            <span>2. Total Braking Force (F_b)</span>
+            <strong class="val-white" id="phys-fb">7,698 N</strong>
+          </div>
+          <div class="step-sub" id="phys-fb-sub">Adhesion Limit μ·m·g = 9,888 N</div>
+        </div>
+
+        <div class="physics-step">
+          <div class="step-top">
+            <span>3. Regen Motor Force (F_regen)</span>
+            <strong class="val-cyan" id="phys-fregen">5,473 N</strong>
+          </div>
+          <div class="step-sub" id="phys-fregen-sub">SoC Acceptance: 100% • PMSM 95 kW Cap</div>
+        </div>
+
+        <div class="physics-step">
+          <div class="step-top">
+            <span>4. Mechanical Friction (F_mech)</span>
+            <strong class="val-amber" id="phys-fmech">2,225 N</strong>
+          </div>
+          <div class="step-sub">Hydraulic Caliper Blend (F_b − F_regen)</div>
+        </div>
+
+        <div class="physics-step">
+          <div class="step-top">
+            <span>5. Disc Rotor Temp Rise (ΔT)</span>
+            <strong class="val-green" id="phys-temp">+11.2 °C</strong>
+          </div>
+          <div class="step-sub" id="phys-temp-sub">Rotor Peak Temp: 66°C (Saved 48%)</div>
+        </div>
+      </section>
+
+      <!-- Strategy Comparison Table -->
+      <section class="panel-section">
+        <h2 class="section-label">BRAKING STRATEGY COMPARISON TABLE</h2>
+        <div class="table-wrap">
+          <table class="strategy-table">
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Split</th>
+                <th>Recov.</th>
+                <th>Stop</th>
+              </tr>
+            </thead>
+            <tbody id="strategy-tbody">
+              <tr>
+                <td>Pure Friction</td>
+                <td>0%</td>
+                <td>0.0 Wh</td>
+                <td>44.1 m</td>
+              </tr>
+              <tr>
+                <td>Series Regen</td>
+                <td>62%</td>
+                <td>38.4 Wh</td>
+                <td>43.2 m</td>
+              </tr>
+              <tr class="active-row">
+                <td>AI-ABS Blend</td>
+                <td id="tbl-split">71.1%</td>
+                <td id="tbl-recov">44.9 Wh</td>
+                <td id="tbl-stop">42.8 m</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 3D WebXR Viewport -->
+    <main class="viewport">
+      <canvas id="three-canvas"></canvas>
+
+      <!-- Top Floating HUD -->
+      <div class="top-hud">
+        <div class="hud-title-box">
+          VR BRAKING DYNAMICS LAB — 3D INTERACTIVE TEST BENCH
+        </div>
+        <div class="hud-pills">
+          <button class="pill active" data-focus="wheel">1. Wheel &amp; Rotor</button>
+          <button class="pill" data-focus="caliper">2. Hydraulic Caliper</button>
+          <button class="pill" data-focus="motor">3. PMSM Motor</button>
+          <button class="pill" data-focus="inverter">4. Bi-Dir Inverter</button>
+          <button class="pill" data-focus="battery">5. LFP Battery Pack</button>
+        </div>
+      </div>
+
+      <!-- Bottom Status Toast -->
+      <div class="bottom-toast" id="status-toast">
+        <span class="toast-check">✓</span>
+        <span id="toast-text">Calculated optimal Indian MIDC torque split &amp; updated 3D telemetry</span>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
