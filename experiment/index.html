@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Labs | Regenerative Braking Optimization</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333;
+    background: #fff;
+    overflow-x: hidden;
+}
+
+.header {
+    width: 100%;
+    min-height: 115px;
+    display: flex;
+    align-items: center;
+    padding: 15px 35px;
+    border-bottom: 8px solid #f47721;
+    background: #fff;
+}
+
+.menu {
+    font-size: 32px;
+    color: #777;
+    cursor: pointer;
+    margin-right: 55px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 48px;
+}
+
+.logo-text {
+    color: #3987a8;
+    font-size: 30px;
+}
+
+.logo-text span {
+    color: #82b64b;
+}
+
+.logo small {
+    display: block;
+    font-size: 12px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.breadcrumb {
+    padding: 30px;
+    font-size: 23px;
+    color: #5388a5;
+}
+
+.breadcrumb span {
+    margin: 0 12px;
+}
+
+.container {
+    display: flex;
+    width: 100%;
+    min-height: calc(100vh - 185px);
+}
+
+.sidebar {
+    width: 230px;
+    min-width: 230px;
+    border-right: 1px solid #ddd;
+    padding: 15px 0;
+}
+
+.sidebar a {
+    display: block;
+    padding: 15px 25px;
+    text-decoration: none;
+    color: #526779;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    color: #ed782c;
+    background: #fff8f2;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 45px;
+}
+
+.content h1 {
+    text-align: right;
+    color: #4d9ab9;
+    font-size: 32px;
+    font-weight: 400;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.content h2 {
+    font-size: 23px;
+    margin-top: 27px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.content p {
+    font-size: 17px;
+    line-height: 1.8;
+    margin-top: 16px;
+}
+
+.content ul,
+.content ol {
+    margin: 15px 0 0 28px;
+    line-height: 1.9;
+    font-size: 16px;
+}
+
+.page-section {
+    display: none;
+}
+
+.page-section.active {
+    display: block;
+}
+
+.simulation-button,
+.action-button {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: #f47721;
+    color: white;
+    border: 0;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background: #d96116;
+}
+
+.info-grid,
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.info-card {
+    border: 1px solid #ddd;
+    border-left: 4px solid #4d9ab9;
+    padding: 15px;
+    background: #fafafa;
+}
+
+.info-card strong {
+    display: block;
+    color: #3987a8;
+    margin-bottom: 7px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field label {
+    font-weight: 600;
+    color: #526779;
+}
+
+.field input {
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 15px;
+}
+
+.result-box {
+    margin-top: 22px;
+    padding: 18px;
+    border: 1px solid #c9e0ea;
+    border-radius: 5px;
+    background: #f4fbfe;
+    line-height: 1.8;
+}
+
+.result-box strong {
+    color: #287d9e;
+}
+
+.note {
+    margin-top: 15px;
+    padding: 12px 15px;
+    background: #fff8f2;
+    border-left: 4px solid #f47721;
+    line-height: 1.7;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #f4f7f8;
+}
+
+.footer {
+    padding: 20px;
+    text-align: center;
+    color: #777;
+    border-top: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.container.sidebar-hidden .sidebar {
+    display: none;
+}
+
+@media(max-width:900px) {
+    .sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .content {
+        padding: 35px 25px;
+    }
+
+    .content h1 {
+        font-size: 27px;
+    }
+}
+
+@media(max-width:600px) {
+    .header {
+        min-height: 85px;
+        padding: 10px 15px;
+    }
+
+    .menu {
+        font-size: 27px;
+        margin-right: 20px;
+    }
+
+    .logo-icon {
+        font-size: 35px;
+    }
+
+    .logo-text {
+        font-size: 23px;
+    }
+
+    .breadcrumb {
+        font-size: 14px;
+        padding: 20px 12px;
+    }
+
+    .container {
+        flex-direction: row;
+    }
+
+    .sidebar {
+        width: 125px;
+        min-width: 125px;
+    }
+
+    .sidebar a {
+        font-size: 13px;
+        padding: 13px 9px;
+    }
+
+    .content {
+        padding: 22px 14px;
+    }
+
+    .content h1 {
+        font-size: 21px;
+    }
+
+    .content h2 {
+        font-size: 18px;
+    }
+
+    .content p {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="menu" onclick="toggleSidebar()">☰</div>
+
+    <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+            <div class="logo-text">
+                Virtual <span>Labs</span>
+            </div>
+            <small>An Educational Virtual Laboratory</small>
+        </div>
+    </div>
+</header>
+
+<div class="breadcrumb">
+    Mechanical / Automobile Engineering
+    <span>❯</span>
+    Electric Vehicle Technology
+    <span>❯</span>
+    Experiments
+</div>
+
+<div class="container" id="mainContainer">
+
+<nav class="sidebar">
+    <a onclick="showPage('aim',this)" class="active">Aim</a>
+    <a onclick="showPage('theory',this)">Theory</a>
+    <a onclick="showPage('pretest',this)">Pretest</a>
+    <a onclick="showPage('procedure',this)">Procedure</a>
+    <a onclick="showPage('simulation',this)">Simulation</a>
+    <a onclick="showPage('posttest',this)">Posttest</a>
+    <a onclick="showPage('references',this)">References</a>
+    <a onclick="showPage('feedback',this)">Feedback</a>
+</nav>
+
+<main class="content">
+
+<!-- AIM -->
+<section id="aim" class="page-section active">
+
+<h1>Regenerative Braking Optimization in Indian Braking Systems</h1>
+
+<h2>Aim</h2>
+
+<p>
+To study and optimize regenerative braking in electric vehicles
+used in Indian driving conditions by recovering kinetic energy
+during deceleration and storing it in the battery.
+</p>
+
+<h2>About the Experiment</h2>
+
+<p>
+This experiment demonstrates how an electric motor operates
+as a generator during braking. The generated electrical energy
+is directed back to the vehicle battery, reducing energy loss
+through conventional friction braking.
+</p>
+
+<p>
+Students can vary vehicle speed, vehicle mass, regenerative
+braking level and system efficiency to observe the estimated
+energy recovered.
+</p>
+
+<div class="info-grid">
+
+<div class="info-card">
+<strong>Energy Recovery</strong>
+Converts kinetic energy into electrical energy.
+</div>
+
+<div class="info-card">
+<strong>Battery Support</strong>
+Stores recovered electrical energy.
+</div>
+
+<div class="info-card">
+<strong>Brake Blending</strong>
+Combines regenerative and friction braking.
+</div>
+
+</div>
+</section>
+
+<!-- THEORY -->
+<section id="theory" class="page-section">
+
+<h1>Theory</h1>
+
+<h2>What is Regenerative Braking?</h2>
+
+<p>
+Regenerative braking is an energy recovery method used in
+electric and hybrid vehicles. During acceleration, the
+electric motor drives the wheels. During deceleration,
+the motor works as a generator and converts some of the
+vehicle's kinetic energy into electrical energy.
+</p>
+
+<h2>Working Principle</h2>
+
+<ol>
+<li>The driver releases the accelerator or applies the brake.</li>
+<li>The control system requests regenerative braking.</li>
+<li>The motor operates as a generator.</li>
+<li>Electrical energy is produced.</li>
+<li>Power electronics regulate the generated electricity.</li>
+<li>The battery stores recovered energy within its limits.</li>
+<li>Friction brakes provide additional braking when required.</li>
+</ol>
+
+<h2>Kinetic Energy Formula</h2>
+
+<p>
+<strong>KE = ½ × m × v²</strong>
+</p>
+
+<p>
+Where:
+</p>
+
+<ul>
+<li>m = Vehicle mass in kilograms</li>
+<li>v = Vehicle speed in metres per second</li>
+<li>KE = Kinetic energy in joules</li>
+</ul>
+
+<h2>Optimization in Indian Driving Conditions</h2>
+
+<p>
+Indian urban traffic often involves frequent acceleration
+and deceleration. Regenerative braking can recover some
+energy during these events. Optimization depends on
+vehicle speed, road conditions, battery state of charge,
+vehicle load and braking requirements.
+</p>
+
+<h2>Factors Affecting Performance</h2>
+
+<ul>
+<li>Vehicle mass and speed.</li>
+<li>Regenerative braking intensity.</li>
+<li>Battery charging capacity.</li>
+<li>Motor and power electronics efficiency.</li>
+<li>Road gradient and traffic conditions.</li>
+<li>Brake blending strategy.</li>
+</ul>
+
+<div class="note">
+<strong>Important:</strong> Regenerative braking does not replace
+conventional brakes. Friction brakes are still necessary
+for safe and effective vehicle stopping.
+</div>
+
+</section>
+
+<!-- PRETEST -->
+<section id="pretest" class="page-section">
+
+<h1>Pretest</h1>
+
+<h2>Test Your Knowledge</h2>
+
+<p>1. What is regenerative braking?</p>
+
+<p>2. What is the main purpose of regenerative braking?</p>
+
+<p>3. During regenerative braking, the motor works as which device?</p>
+
+<p>4. Which energy is converted into electrical energy?</p>
+
+<p>5. Why are friction brakes required in electric vehicles?</p>
+
+</section>
+
+<!-- PROCEDURE -->
+<section id="procedure" class="page-section">
+
+<h1>Procedure</h1>
+
+<h2>Experimental Steps</h2>
+
+<ol>
+<li>Open the Simulation section.</li>
+<li>Enter the vehicle mass.</li>
+<li>Set the initial vehicle speed.</li>
+<li>Select regenerative braking percentage.</li>
+<li>Set system efficiency.</li>
+<li>Click Calculate Energy Recovery.</li>
+<li>Observe the recovered energy.</li>
+<li>Change parameters and compare results.</li>
+<li>Record the results for different braking conditions.</li>
+</ol>
+
+<div class="note">
+Keep vehicle mass and initial speed constant when comparing
+different regenerative braking percentages.
+</div>
+
+</section>
+
+<!-- SIMULATION -->
+<section id="simulation" class="page-section">
+
+<h1>Regenerative Braking Simulation</h1>
+
+<h2>Adjust Vehicle Parameters</h2>
+
+<p>
+Enter the following values to calculate the estimated
+energy recovered during a braking event.
+</p>
+
+<div class="form-grid">
+
+<div class="field">
+<label for="mass">Vehicle Mass (kg)</label>
+<input id="mass" type="number" value="1500" min="100" max="5000">
+</div>
+
+<div class="field">
+<label for="speed">Initial Speed (km/h)</label>
+<input id="speed" type="number" value="50" min="1" max="200">
+</div>
+
+<div class="field">
+<label for="regen">Regenerative Share (%)</label>
+<input id="regen" type="number" value="60" min="0" max="100">
+</div>
+
+<div class="field">
+<label for="efficiency">System Efficiency (%)</label>
+<input id="efficiency" type="number" value="75" min="0" max="100">
+</div>
+
+</div>
+
+<button class="action-button" onclick="calculateEnergy()">
+Calculate Energy Recovery
+</button>
+
+<div class="result-box" id="results" aria-live="polite">
+<strong>Results will appear here.</strong>
+<br>
+Enter the parameters and click Calculate Energy Recovery.
+</div>
+
+<h2>Comparison Experiment</h2>
+
+<table>
+<thead>
+<tr>
+<th>Regenerative Share</th>
+<th>Recovered Energy</th>
+</tr>
+</thead>
+
+<tbody id="comparisonTable">
+<tr><td>30%</td><td>Run calculation</td></tr>
+<tr><td>60%</td><td>Run calculation</td></tr>
+<tr><td>90%</td><td>Run calculation</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+This is a simplified educational model. It does not
+calculate stopping distance, brake torque, tyre grip
+or actual battery charging limits.
+</div>
+
+</section>
+
+<!-- POSTTEST -->
+<section id="posttest" class="page-section">
+
+<h1>Posttest</h1>
+
+<h2>Evaluate Your Understanding</h2>
+
+<p>1. Explain the working principle of regenerative braking.</p>
+
+<p>2. Write the formula for kinetic energy.</p>
+
+<p>3. How does vehicle speed affect kinetic energy?</p>
+
+<p>4. What is the role of the battery in regenerative braking?</p>
+
+<p>5. Why is brake blending important?</p>
+
+<p>6. Mention two Indian driving conditions that affect regenerative braking.</p>
+
+</section>
+
+<!-- REFERENCES -->
+<section id="references" class="page-section">
+
+<h1>References</h1>
+
+<h2>Study Materials</h2>
+
+<ul>
+<li>Electric and Hybrid Vehicles: Design Fundamentals - Iqbal Husain.</li>
+
+<li>Modern Electric, Hybrid Electric, and Fuel Cell Vehicles -
+Mehrdad Ehsani and others.</li>
+
+<li>Vehicle Dynamics and Braking System Fundamentals.</li>
+
+<li>Electric Vehicle and Regenerative Braking Technical Documentation.</li>
+
+<li>Applicable Indian Automotive Safety and Braking Regulations.</li>
+</ul>
+
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback" class="page-section">
+
+<h1>Feedback</h1>
+
+<h2>Experiment Feedback</h2>
+
+<p>Thank you for using this Virtual Lab experiment.</p>
+
+<div class="field" style="max-width:500px;margin-top:20px">
+
+<label for="feedbackText">Your Comments or Suggestions</label>
+
+<textarea id="feedbackText" rows="5"
+style="padding:10px;border:1px solid #bbb;border-radius:4px;font:inherit"></textarea>
+
+<button class="action-button" onclick="submitFeedback()">
+Submit Feedback
+</button>
+
+<p id="feedbackMessage" aria-live="polite"></p>
+
+</div>
+
+</section>
+
+</main>
+</div>
+
+<footer class="footer">
+Virtual Labs | Regenerative Braking Optimization in Indian Braking Systems
+</footer>
+
+<script>
+
+/* PAGE NAVIGATION */
+
+function showPage(pageId, element) {
+
+    document.querySelectorAll('.page-section').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.querySelectorAll('.sidebar a').forEach(link => {
+        link.classList.remove('active');
+    });
+
+    const selectedPage = document.getElementById(pageId);
+
+    if (selectedPage) {
+        selectedPage.classList.add('active');
+    }
+
+    element.classList.add('active');
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+
+}
+
+/* SIDEBAR TOGGLE */
+
+function toggleSidebar() {
+
+    const container = document.getElementById('mainContainer');
+
+    container.classList.toggle('sidebar-hidden');
+
+}
+
+/* ENERGY RECOVERY CALCULATION */
+
+function calculateEnergy() {
+
+    const mass = Number(document.getElementById('mass').value);
+    const speedKmh = Number(document.getElementById('speed').value);
+    const regen = Number(document.getElementById('regen').value);
+    const efficiency = Number(document.getElementById('efficiency').value);
+
+    const output = document.getElementById('results');
+
+    if (!Number.isFinite(mass) ||
+        !Number.isFinite(speedKmh) ||
+        !Number.isFinite(regen) ||
+        !Number.isFinite(efficiency) ||
+        mass < 100 || mass > 5000 ||
+        speedKmh <= 0 || speedKmh > 200 ||
+        regen < 0 || regen > 100 ||
+        efficiency < 0 || efficiency > 100) {
+
+        output.innerHTML =
+        '<strong>Please enter valid values.</strong><br>' +
+        'Mass: 100–5000 kg; speed: above 0 and up to 200 km/h; ' +
+        'percentages: 0–100.';
+
+        return;
+    }
+
+    const speed = speedKmh / 3.6;
+
+    const kineticJ = 0.5 * mass * speed * speed;
+
+    const recoveredJ =
+        kineticJ * (regen / 100) * (efficiency / 100);
+
+    const kineticWh = kineticJ / 3600;
+
+    const recoveredWh = recoveredJ / 3600;
+
+    const unrecoveredWh = kineticWh - recoveredWh;
+
+    output.innerHTML =
+        '<strong>Estimated Results</strong><br>' +
+        'Initial Kinetic Energy: <strong>' +
+        kineticWh.toFixed(2) + ' Wh</strong><br>' +
+
+        'Estimated Energy Stored: <strong>' +
+        recoveredWh.toFixed(2) + ' Wh</strong><br>' +
+
+        'Energy Not Recovered: <strong>' +
+        unrecoveredWh.toFixed(2) + ' Wh</strong><br>' +
+
+        'Recovery Percentage: <strong>' +
+        (kineticWh > 0 ?
+        (recoveredWh / kineticWh * 100).toFixed(1) : '0.0') +
+        '%</strong>';
+
+    updateComparison(mass, speedKmh, efficiency);
+
+}
+
+/* COMPARISON TABLE */
+
+function updateComparison(mass, speedKmh, efficiency) {
+
+    const speed = speedKmh / 3.6;
+
+    const kineticWh =
+        (0.5 * mass * speed * speed) / 3600;
+
+    const body = document.getElementById('comparisonTable');
+
+    body.innerHTML = [30, 60, 90].map(percent => {
+
+        const recovered =
+            kineticWh * percent / 100 * efficiency / 100;
+
+        return '<tr><td>' + percent +
+        '%</td><td>' + recovered.toFixed(2) +
+        ' Wh</td></tr>';
+
+    }).join('');
+
+}
+
+/* FEEDBACK */
+
+function submitFeedback() {
+
+    const value =
+        document.getElementById('feedbackText').value.trim();
+
+    document.getElementById('feedbackMessage').textContent =
+        value
+        ? 'Thank you. Your feedback is displayed here but is not sent to a server.'
+        : 'Please enter your feedback first.';
+
+}
+
+</script>
+
+</body>
+</html>
