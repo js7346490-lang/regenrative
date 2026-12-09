@@ -12,30 +12,25 @@
     box-sizing: border-box;
 }
 
-html, body {
-    width: 100%;
-    min-height: 100%;
-    font-family: Arial, Helvetica, sans-serif;
+body {
+    font-family: Arial, sans-serif;
     color: #333;
     background: #fff;
-    overflow-x: hidden;
 }
 
 .header {
-    width: 100%;
-    min-height: 115px;
+    min-height: 110px;
     display: flex;
     align-items: center;
     padding: 15px 35px;
     border-bottom: 8px solid #f47721;
-    background: #fff;
 }
 
 .menu {
     font-size: 32px;
     color: #777;
     cursor: pointer;
-    margin-right: 55px;
+    margin-right: 45px;
 }
 
 .logo {
@@ -45,7 +40,7 @@ html, body {
 }
 
 .logo-icon {
-    font-size: 48px;
+    font-size: 45px;
 }
 
 .logo-text {
@@ -61,23 +56,17 @@ html, body {
     display: block;
     font-size: 12px;
     color: #777;
-    margin-top: 5px;
 }
 
 .breadcrumb {
-    padding: 30px;
-    font-size: 23px;
+    padding: 25px;
+    font-size: 20px;
     color: #5388a5;
-}
-
-.breadcrumb span {
-    margin: 0 12px;
 }
 
 .container {
     display: flex;
-    width: 100%;
-    min-height: calc(100vh - 185px);
+    min-height: 80vh;
 }
 
 .sidebar {
@@ -92,8 +81,8 @@ html, body {
     padding: 15px 25px;
     text-decoration: none;
     color: #526779;
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: bold;
     cursor: pointer;
 }
 
@@ -106,37 +95,36 @@ html, body {
 .content {
     flex: 1;
     min-width: 0;
-    padding: 45px;
+    padding: 40px;
 }
 
 .content h1 {
     text-align: right;
     color: #4d9ab9;
-    font-size: 32px;
-    font-weight: 400;
+    font-size: 30px;
+    font-weight: normal;
     padding-bottom: 20px;
     border-bottom: 1px solid #ddd;
     margin-bottom: 20px;
 }
 
 .content h2 {
-    font-size: 23px;
-    margin-top: 27px;
+    font-size: 22px;
+    margin-top: 25px;
     padding-bottom: 10px;
     border-bottom: 1px solid #ddd;
 }
 
 .content p {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.8;
-    margin-top: 16px;
+    margin-top: 15px;
 }
 
 .content ul,
 .content ol {
     margin: 15px 0 0 28px;
     line-height: 1.9;
-    font-size: 16px;
 }
 
 .page-section {
@@ -147,16 +135,15 @@ html, body {
     display: block;
 }
 
-.simulation-button,
 .action-button {
     display: inline-block;
     margin-top: 20px;
     padding: 12px 24px;
     background: #f47721;
     color: white;
-    border: 0;
+    border: none;
     border-radius: 4px;
-    font-size: 16px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -164,10 +151,15 @@ html, body {
     background: #d96116;
 }
 
+.action-button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
 .info-grid,
 .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
     gap: 15px;
     margin-top: 20px;
 }
@@ -192,11 +184,12 @@ html, body {
 }
 
 .field label {
-    font-weight: 600;
+    font-weight: bold;
     color: #526779;
 }
 
-.field input {
+.field input,
+.field textarea {
     padding: 10px;
     border: 1px solid #bbb;
     border-radius: 4px;
@@ -210,10 +203,6 @@ html, body {
     border-radius: 5px;
     background: #f4fbfe;
     line-height: 1.8;
-}
-
-.result-box strong {
-    color: #287d9e;
 }
 
 .note {
@@ -233,9 +222,8 @@ html, body {
 }
 
 .sim-frame-wrap iframe {
-    display: block;
     width: 100%;
-    height: 650px;
+    height: 600px;
     border: 0;
 }
 
@@ -255,55 +243,117 @@ th {
     background: #f4f7f8;
 }
 
+/* QUIZ DESIGN */
+
+.quiz-container {
+    margin-top: 22px;
+}
+
+.quiz-question {
+    border: 1px solid #d9e2e7;
+    border-radius: 7px;
+    padding: 18px;
+    margin: 16px 0;
+    background: white;
+}
+
+.quiz-question h3 {
+    font-size: 17px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    color: #344b5b;
+}
+
+.quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px;
+    margin: 7px 0;
+    border: 1px solid #e2e7ea;
+    border-radius: 5px;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.quiz-option:hover {
+    background: #f4fbfe;
+    border-color: #8dbaca;
+}
+
+.quiz-option input {
+    margin-top: 4px;
+    cursor: pointer;
+}
+
+.quiz-option:has(input:checked) {
+    background: #fff8f2;
+    border-color: #f47721;
+}
+
+.quiz-feedback {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 5px;
+    line-height: 1.7;
+    background: #f4f7f8;
+}
+
+.quiz-feedback.correct {
+    background: #eef8ef;
+    border-left: 4px solid #38934a;
+}
+
+.quiz-feedback.incorrect {
+    background: #fff3ef;
+    border-left: 4px solid #d96116;
+}
+
+.quiz-result {
+    margin: 20px 0;
+    padding: 18px;
+    background: #f4fbfe;
+    border: 1px solid #c9e0ea;
+    border-radius: 6px;
+    line-height: 1.8;
+}
+
+.reference-list li {
+    margin: 12px 0;
+}
+
+.reference-list a {
+    color: #287d9e;
+}
+
 .footer {
     padding: 20px;
     text-align: center;
     color: #777;
     border-top: 1px solid #ddd;
-    font-size: 14px;
 }
 
-.container.sidebar-hidden .sidebar {
+.sidebar-hidden .sidebar {
     display: none;
 }
 
 @media(max-width:900px) {
-    .sidebar {
-        width: 190px;
-        min-width: 190px;
-    }
-
     .content {
-        padding: 35px 25px;
-    }
-
-    .content h1 {
-        font-size: 27px;
+        padding: 25px;
     }
 }
 
 @media(max-width:600px) {
     .header {
-        min-height: 85px;
-        padding: 10px 15px;
+        padding: 10px;
     }
 
     .menu {
-        font-size: 27px;
-        margin-right: 20px;
-    }
-
-    .logo-icon {
-        font-size: 35px;
+        margin-right: 15px;
     }
 
     .logo-text {
-        font-size: 23px;
-    }
-
-    .breadcrumb {
-        font-size: 14px;
-        padding: 20px 12px;
+        font-size: 22px;
     }
 
     .container {
@@ -311,33 +361,25 @@ th {
     }
 
     .sidebar {
-        width: 125px;
-        min-width: 125px;
+        width: 120px;
+        min-width: 120px;
     }
 
     .sidebar a {
-        font-size: 13px;
-        padding: 13px 9px;
+        font-size: 12px;
+        padding: 12px 8px;
     }
 
     .content {
-        padding: 22px 14px;
+        padding: 15px;
     }
 
     .content h1 {
         font-size: 21px;
     }
 
-    .content h2 {
-        font-size: 18px;
-    }
-
-    .content p {
-        font-size: 14px;
-    }
-
     .sim-frame-wrap iframe {
-        height: 460px;
+        height: 450px;
     }
 }
 </style>
@@ -346,43 +388,55 @@ th {
 <body>
 
 <header class="header">
+
     <div class="menu" onclick="toggleSidebar()">☰</div>
 
     <div class="logo">
         <div class="logo-icon">⚡</div>
+
         <div>
             <div class="logo-text">
                 Virtual <span>Labs</span>
             </div>
+
             <small>An Educational Virtual Laboratory</small>
         </div>
     </div>
+
 </header>
 
 <div class="breadcrumb">
     Mechanical / Automobile Engineering
-    <span>❯</span>
-    Electric Vehicle Technology
-    <span>❯</span>
-    Experiments
+    ❯ Electric Vehicle Technology
+    ❯ Experiments
 </div>
 
 <div class="container" id="mainContainer">
 
 <nav class="sidebar">
+
     <a onclick="showPage('aim',this)" class="active">Aim</a>
+
     <a onclick="showPage('theory',this)">Theory</a>
+
     <a onclick="showPage('pretest',this)">Pretest</a>
+
     <a onclick="showPage('procedure',this)">Procedure</a>
+
     <a onclick="showPage('simulation',this)">Simulation</a>
+
     <a onclick="showPage('posttest',this)">Posttest</a>
+
     <a onclick="showPage('references',this)">References</a>
+
     <a onclick="showPage('feedback',this)">Feedback</a>
+
 </nav>
 
 <main class="content">
 
 <!-- AIM -->
+
 <section id="aim" class="page-section active">
 
 <h1>Regenerative Braking Optimization in Indian Braking Systems</h1>
@@ -428,9 +482,11 @@ Combines regenerative and friction braking.
 </div>
 
 </div>
+
 </section>
 
 <!-- THEORY -->
+
 <section id="theory" class="page-section">
 
 <h1>Theory</h1>
@@ -459,13 +515,7 @@ vehicle's kinetic energy into electrical energy.
 
 <h2>Kinetic Energy Formula</h2>
 
-<p>
-<strong>KE = ½ × m × v²</strong>
-</p>
-
-<p>
-Where:
-</p>
+<p><strong>KE = ½ × m × v²</strong></p>
 
 <ul>
 <li>m = Vehicle mass in kilograms</li>
@@ -503,25 +553,21 @@ for safe and effective vehicle stopping.
 </section>
 
 <!-- PRETEST -->
+
 <section id="pretest" class="page-section">
 
 <h1>Pretest</h1>
 
 <h2>Test Your Knowledge</h2>
 
-<p>1. What is regenerative braking?</p>
+<p>Select one option for each question and submit your answers.</p>
 
-<p>2. What is the main purpose of regenerative braking?</p>
-
-<p>3. During regenerative braking, the motor works as which device?</p>
-
-<p>4. Which energy is converted into electrical energy?</p>
-
-<p>5. Why are friction brakes required in electric vehicles?</p>
+<div id="pretestQuiz" class="quiz-container"></div>
 
 </section>
 
 <!-- PROCEDURE -->
+
 <section id="procedure" class="page-section">
 
 <h1>Procedure</h1>
@@ -548,26 +594,24 @@ different regenerative braking percentages.
 </section>
 
 <!-- SIMULATION -->
+
 <section id="simulation" class="page-section">
 
 <h1>Regenerative Braking Simulation</h1>
 
 <h2>3D Interactive Test Bench</h2>
 
-<p>
-Interact with the 3D regenerative braking simulation below.
-</p>
+<p>Interact with the 3D regenerative braking simulation below.</p>
 
 <div class="sim-frame-wrap">
-<iframe src="simulation/lab.html" title="VR Regenerative Braking Lab" allowfullscreen></iframe>
+
+<iframe src="simulation/lab.html"
+title="VR Regenerative Braking Lab"
+allowfullscreen></iframe>
+
 </div>
 
 <h2>Adjust Vehicle Parameters</h2>
-
-<p>
-Enter the following values to calculate the estimated
-energy recovered during a braking event.
-</p>
 
 <div class="form-grid">
 
@@ -597,15 +641,14 @@ energy recovered during a braking event.
 Calculate Energy Recovery
 </button>
 
-<div class="result-box" id="results" aria-live="polite">
+<div class="result-box" id="results">
 <strong>Results will appear here.</strong>
-<br>
-Enter the parameters and click Calculate Energy Recovery.
 </div>
 
 <h2>Comparison Experiment</h2>
 
 <table>
+
 <thead>
 <tr>
 <th>Regenerative Share</th>
@@ -618,60 +661,127 @@ Enter the parameters and click Calculate Energy Recovery.
 <tr><td>60%</td><td>Run calculation</td></tr>
 <tr><td>90%</td><td>Run calculation</td></tr>
 </tbody>
+
 </table>
 
 <div class="note">
-This is a simplified educational model. It does not
-calculate stopping distance, brake torque, tyre grip
-or actual battery charging limits.
+This is a simplified educational model. It does not calculate
+stopping distance, brake torque, tyre grip or actual battery
+charging limits.
 </div>
 
 </section>
 
 <!-- POSTTEST -->
+
 <section id="posttest" class="page-section">
 
 <h1>Posttest</h1>
 
 <h2>Evaluate Your Understanding</h2>
 
-<p>1. Explain the working principle of regenerative braking.</p>
+<p>Select one option for each question and submit your answers.</p>
 
-<p>2. Write the formula for kinetic energy.</p>
-
-<p>3. How does vehicle speed affect kinetic energy?</p>
-
-<p>4. What is the role of the battery in regenerative braking?</p>
-
-<p>5. Why is brake blending important?</p>
-
-<p>6. Mention two Indian driving conditions that affect regenerative braking.</p>
+<div id="posttestQuiz" class="quiz-container"></div>
 
 </section>
 
 <!-- REFERENCES -->
+
 <section id="references" class="page-section">
 
 <h1>References</h1>
 
-<h2>Study Materials</h2>
+<h2>Books and Study Materials</h2>
 
-<ul>
-<li>Electric and Hybrid Vehicles: Design Fundamentals - Iqbal Husain.</li>
+<ol class="reference-list">
 
-<li>Modern Electric, Hybrid Electric, and Fuel Cell Vehicles -
-Mehrdad Ehsani and others.</li>
+<li>
+<strong>Electric and Hybrid Vehicles: Design Fundamentals</strong>
+— Iqbal Husain, 3rd Edition (2021), CRC Press.
+<br>
+<a href="https://www.routledge.com/Electric-and-Hybrid-Vehicles-Design-Fundamentals/Husain/p/book/9780367693930" target="_blank">
+Publisher Book Page
+</a>
+</li>
 
-<li>Vehicle Dynamics and Braking System Fundamentals.</li>
+<li>
+<strong>Modern Electric, Hybrid Electric, and Fuel Cell Vehicles</strong>
+— Mehrdad Ehsani, Yimin Gao, Stefano Longo and Kambiz Ebrahimi,
+3rd Edition (2018), CRC Press.
+<br>
+<a href="https://www.routledge.com/Modern-Electric-Hybrid-Electric-and-Fuel-Cell-Vehicles/Ehsani-Gao-Santi-Emadi/p/book/9781138330498" target="_blank">
+Publisher Book Page
+</a>
+</li>
 
-<li>Electric Vehicle and Regenerative Braking Technical Documentation.</li>
+<li>
+<strong>The Science of Vehicle Dynamics</strong>
+— Massimo Guiggiani, Springer.
+<br>
+<a href="https://link.springer.com/book/10.1007/978-3-031-06461-6" target="_blank">
+Publisher Book Page
+</a>
+</li>
 
-<li>Applicable Indian Automotive Safety and Braking Regulations.</li>
+<li>
+<strong>Fundamentals of Vehicle Dynamics</strong>
+— Thomas D. Gillespie.
+<br>
+<a href="https://www.sae.org/publications/books/content/r-114/" target="_blank">
+SAE Book Page
+</a>
+</li>
+
+</ol>
+
+<h2>Technical Documentation and Indian Standards</h2>
+
+<ul class="reference-list">
+
+<li>
+<a href="https://saemobilus.sae.org/papers/braking-system-a-full-electric-vehicle-regenerative-braking-2010-01-1680" target="_blank">
+SAE Paper: Braking System for a Full Electric Vehicle with Regenerative Braking
+</a>
+</li>
+
+<li>
+<a href="https://emobility.araiindia.com/wp-content/uploads/2018/06/AIS-102_Part_2.pdf" target="_blank">
+AIS-102 Part 2 – Regenerative Braking Requirements
+</a>
+</li>
+
+<li>
+<a href="https://www.araiindia.com/downloads/ais-downloads" target="_blank">
+ARAI – Automotive Industry Standards Downloads
+</a>
+</li>
+
+<li>
+<a href="https://www.bis.gov.in/" target="_blank">
+Bureau of Indian Standards (BIS)
+</a>
+</li>
+
+<li>
+<a href="https://hmr.araiindia.com/api/AISFiles/AIS_151_%26_Amd_088e5571-8357-49f2-808e-b541cf4c19f5.pdf" target="_blank">
+AIS-151 Braking Amendment 2024
+</a>
+</li>
+
 </ul>
+
+<div class="note">
+Some books and technical papers may require purchase,
+subscription or institutional access. Check the latest
+applicable revision of Indian standards before using them
+for compliance work.
+</div>
 
 </section>
 
 <!-- FEEDBACK -->
+
 <section id="feedback" class="page-section">
 
 <h1>Feedback</h1>
@@ -684,14 +794,13 @@ Mehrdad Ehsani and others.</li>
 
 <label for="feedbackText">Your Comments or Suggestions</label>
 
-<textarea id="feedbackText" rows="5"
-style="padding:10px;border:1px solid #bbb;border-radius:4px;font:inherit"></textarea>
+<textarea id="feedbackText" rows="5"></textarea>
 
 <button class="action-button" onclick="submitFeedback()">
 Submit Feedback
 </button>
 
-<p id="feedbackMessage" aria-live="polite"></p>
+<p id="feedbackMessage"></p>
 
 </div>
 
@@ -718,11 +827,7 @@ function showPage(pageId, element) {
         link.classList.remove('active');
     });
 
-    const selectedPage = document.getElementById(pageId);
-
-    if (selectedPage) {
-        selectedPage.classList.add('active');
-    }
+    document.getElementById(pageId).classList.add('active');
 
     element.classList.add('active');
 
@@ -737,9 +842,8 @@ function showPage(pageId, element) {
 
 function toggleSidebar() {
 
-    const container = document.getElementById('mainContainer');
-
-    container.classList.toggle('sidebar-hidden');
+    document.getElementById('mainContainer')
+    .classList.toggle('sidebar-hidden');
 
 }
 
@@ -748,25 +852,27 @@ function toggleSidebar() {
 function calculateEnergy() {
 
     const mass = Number(document.getElementById('mass').value);
+
     const speedKmh = Number(document.getElementById('speed').value);
+
     const regen = Number(document.getElementById('regen').value);
+
     const efficiency = Number(document.getElementById('efficiency').value);
 
     const output = document.getElementById('results');
 
-    if (!Number.isFinite(mass) ||
+    if (
+        !Number.isFinite(mass) ||
         !Number.isFinite(speedKmh) ||
         !Number.isFinite(regen) ||
         !Number.isFinite(efficiency) ||
         mass < 100 || mass > 5000 ||
         speedKmh <= 0 || speedKmh > 200 ||
         regen < 0 || regen > 100 ||
-        efficiency < 0 || efficiency > 100) {
+        efficiency < 0 || efficiency > 100
+    ) {
 
-        output.innerHTML =
-        '<strong>Please enter valid values.</strong><br>' +
-        'Mass: 100–5000 kg; speed: above 0 and up to 200 km/h; ' +
-        'percentages: 0–100.';
+        output.innerHTML = "<strong>Please enter valid values.</strong>";
 
         return;
     }
@@ -776,7 +882,7 @@ function calculateEnergy() {
     const kineticJ = 0.5 * mass * speed * speed;
 
     const recoveredJ =
-        kineticJ * (regen / 100) * (efficiency / 100);
+    kineticJ * (regen / 100) * (efficiency / 100);
 
     const kineticWh = kineticJ / 3600;
 
@@ -785,20 +891,21 @@ function calculateEnergy() {
     const unrecoveredWh = kineticWh - recoveredWh;
 
     output.innerHTML =
-        '<strong>Estimated Results</strong><br>' +
-        'Initial Kinetic Energy: <strong>' +
-        kineticWh.toFixed(2) + ' Wh</strong><br>' +
 
-        'Estimated Energy Stored: <strong>' +
-        recoveredWh.toFixed(2) + ' Wh</strong><br>' +
+    "<strong>Estimated Results</strong><br>" +
 
-        'Energy Not Recovered: <strong>' +
-        unrecoveredWh.toFixed(2) + ' Wh</strong><br>' +
+    "Initial Kinetic Energy: <strong>" +
+    kineticWh.toFixed(2) + " Wh</strong><br>" +
 
-        'Recovery Percentage: <strong>' +
-        (kineticWh > 0 ?
-        (recoveredWh / kineticWh * 100).toFixed(1) : '0.0') +
-        '%</strong>';
+    "Estimated Energy Stored: <strong>" +
+    recoveredWh.toFixed(2) + " Wh</strong><br>" +
+
+    "Energy Not Recovered: <strong>" +
+    unrecoveredWh.toFixed(2) + " Wh</strong><br>" +
+
+    "Recovery Percentage: <strong>" +
+    (recoveredWh / kineticWh * 100).toFixed(1) +
+    "%</strong>";
 
     updateComparison(mass, speedKmh, efficiency);
 
@@ -811,18 +918,18 @@ function updateComparison(mass, speedKmh, efficiency) {
     const speed = speedKmh / 3.6;
 
     const kineticWh =
-        (0.5 * mass * speed * speed) / 3600;
+    (0.5 * mass * speed * speed) / 3600;
 
     const body = document.getElementById('comparisonTable');
 
     body.innerHTML = [30, 60, 90].map(percent => {
 
         const recovered =
-            kineticWh * percent / 100 * efficiency / 100;
+        kineticWh * percent / 100 * efficiency / 100;
 
-        return '<tr><td>' + percent +
-        '%</td><td>' + recovered.toFixed(2) +
-        ' Wh</td></tr>';
+        return "<tr><td>" + percent +
+        "%</td><td>" + recovered.toFixed(2) +
+        " Wh</td></tr>";
 
     }).join('');
 
@@ -833,14 +940,433 @@ function updateComparison(mass, speedKmh, efficiency) {
 function submitFeedback() {
 
     const value =
-        document.getElementById('feedbackText').value.trim();
+    document.getElementById('feedbackText').value.trim();
 
     document.getElementById('feedbackMessage').textContent =
-        value
-        ? 'Thank you. Your feedback is displayed here but is not sent to a server.'
-        : 'Please enter your feedback first.';
+    value
+    ? "Thank you for your feedback!"
+    : "Please enter your feedback first.";
 
 }
+
+/* PRETEST AND POSTTEST QUESTIONS */
+
+const quizData = {
+
+pretest: [
+
+{
+question: "Which sensor helps determine the rotational speed of a vehicle's wheel?",
+answers: {
+a: "Temperature sensor",
+b: "Wheel speed sensor",
+c: "Pressure sensor",
+d: "Light sensor"
+},
+correctAnswer: "b",
+explanation: "A wheel speed sensor measures wheel rotational speed and provides information to the braking control system."
+},
+
+{
+question: "What is the full form of ABS?",
+answers: {
+a: "Automatic Battery System",
+b: "Anti-lock Braking System",
+c: "Advanced Brake Sensor",
+d: "Automatic Brake Speed"
+},
+correctAnswer: "b",
+explanation: "ABS stands for Anti-lock Braking System, which helps prevent wheel locking during braking."
+},
+
+{
+question: "Which factor determines the maximum energy that can be recovered during braking?",
+answers: {
+a: "Battery charging acceptance",
+b: "Vehicle colour",
+c: "Seat position",
+d: "Headlight power"
+},
+correctAnswer: "a",
+explanation: "Battery charging acceptance determines how much recovered electrical energy can be stored safely."
+},
+
+{
+question: "What is the function of an inverter in an electric vehicle?",
+answers: {
+a: "Convert AC into mechanical energy",
+b: "Convert DC into AC",
+c: "Increase fuel supply",
+d: "Control tyre pressure"
+},
+correctAnswer: "b",
+explanation: "An inverter converts DC power from the battery into AC power for an AC traction motor."
+},
+
+{
+question: "Which braking method converts most braking energy into heat through friction?",
+answers: {
+a: "Regenerative braking",
+b: "Friction braking",
+c: "Electrical braking",
+d: "Hybrid energy recovery"
+},
+correctAnswer: "b",
+explanation: "Friction braking converts kinetic energy into heat through friction between braking surfaces."
+},
+
+{
+question: "What is the full form of PWM in motor control?",
+answers: {
+a: "Pulse Width Modulation",
+b: "Power Wheel Management",
+c: "Pulse Wave Measurement",
+d: "Power Width Monitoring"
+},
+correctAnswer: "a",
+explanation: "PWM stands for Pulse Width Modulation, a technique used to control electrical power."
+},
+
+{
+question: "Which condition can reduce regenerative braking effectiveness?",
+answers: {
+a: "Suitable battery temperature",
+b: "Low battery charging acceptance",
+c: "Efficient motor operation",
+d: "Proper energy management"
+},
+correctAnswer: "b",
+explanation: "Low battery charging acceptance limits the amount of recovered energy that can be stored."
+},
+
+{
+question: "What is the purpose of a braking control unit?",
+answers: {
+a: "Control vehicle music",
+b: "Manage braking operations",
+c: "Control air conditioning",
+d: "Increase fuel consumption"
+},
+correctAnswer: "b",
+explanation: "The braking control unit manages braking operations to achieve safe and effective deceleration."
+},
+
+{
+question: "Which Indian vehicle category can benefit from regenerative braking technology?",
+answers: {
+a: "Electric buses",
+b: "Electric cars",
+c: "Electric two-wheelers",
+d: "All of the above"
+},
+correctAnswer: "d",
+explanation: "Electric buses, cars and two-wheelers can all benefit from regenerative braking."
+},
+
+{
+question: "What is the main purpose of optimizing braking torque?",
+answers: {
+a: "Increase unnecessary energy loss",
+b: "Improve braking performance and energy recovery",
+c: "Increase vehicle weight",
+d: "Reduce battery life"
+},
+correctAnswer: "b",
+explanation: "Optimized braking torque balances energy recovery, braking performance and vehicle safety."
+}
+
+],
+
+posttest: [
+
+{
+question: "Which type of energy is present in a moving vehicle?",
+answers: {
+a: "Potential energy",
+b: "Kinetic energy",
+c: "Nuclear energy",
+d: "Chemical energy"
+},
+correctAnswer: "b",
+explanation: "A moving vehicle possesses kinetic energy due to its motion."
+},
+
+{
+question: "Which component stores electrical energy recovered during regenerative braking?",
+answers: {
+a: "Alternator",
+b: "Radiator",
+c: "Rechargeable battery",
+d: "Clutch"
+},
+correctAnswer: "c",
+explanation: "A rechargeable battery stores the recovered electrical energy for later use."
+},
+
+{
+question: "What is the meaning of State of Health (SOH) in a vehicle battery?",
+answers: {
+a: "Battery temperature",
+b: "Battery condition compared with its original condition",
+c: "Vehicle speed",
+d: "Motor rotation"
+},
+correctAnswer: "b",
+explanation: "SOH indicates the overall condition and remaining capability of a battery compared with its original state."
+},
+
+{
+question: "Which unit is commonly used to measure braking torque?",
+answers: {
+a: "Watt",
+b: "Newton-metre",
+c: "Volt",
+d: "Ampere"
+},
+correctAnswer: "b",
+explanation: "Newton-metre (Nm) is the SI unit of torque."
+},
+
+{
+question: "What does regenerative braking efficiency represent?",
+answers: {
+a: "Percentage of braking energy recovered",
+b: "Maximum vehicle weight",
+c: "Tyre pressure level",
+d: "Engine temperature"
+},
+correctAnswer: "a",
+explanation: "Regenerative braking efficiency indicates the proportion of available braking energy successfully recovered and stored."
+},
+
+{
+question: "Which factor can influence regenerative braking performance on Indian roads?",
+answers: {
+a: "Traffic conditions",
+b: "Road gradients",
+c: "Driving patterns",
+d: "All of the above"
+},
+correctAnswer: "d",
+explanation: "Traffic, road gradients and driving patterns all influence regenerative braking performance."
+},
+
+{
+question: "Which electrical parameter is measured in volts?",
+answers: {
+a: "Current",
+b: "Resistance",
+c: "Voltage",
+d: "Torque"
+},
+correctAnswer: "c",
+explanation: "Voltage is measured in volts."
+},
+
+{
+question: "Why is regenerative braking useful in electric buses operating in Indian cities?",
+answers: {
+a: "It increases fuel consumption",
+b: "It helps recover energy during frequent stops",
+c: "It eliminates the need for all conventional brakes",
+d: "It increases air resistance"
+},
+correctAnswer: "b",
+explanation: "Frequent stopping and slowing in city traffic provide opportunities to recover kinetic energy."
+},
+
+{
+question: "Which parameter indicates the amount of electrical current flowing into a battery?",
+answers: {
+a: "Voltage",
+b: "Current",
+c: "Torque",
+d: "Speed"
+},
+correctAnswer: "b",
+explanation: "Current represents the rate of flow of electric charge into or out of a battery."
+},
+
+{
+question: "What is the main purpose of a regenerative braking simulation?",
+answers: {
+a: "Study energy recovery and braking behaviour",
+b: "Design vehicle seats",
+c: "Measure road width",
+d: "Control vehicle lighting"
+},
+correctAnswer: "a",
+explanation: "A simulation helps study braking behaviour, energy recovery and system performance under different conditions."
+}
+
+]
+
+};
+
+/* DISPLAY QUIZ */
+
+function loadQuiz(type) {
+
+    const container = document.getElementById(type + "Quiz");
+
+    const questions = quizData[type];
+
+    container.innerHTML = "";
+
+    const form = document.createElement("form");
+
+    questions.forEach((item, index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "quiz-question";
+
+        let html = `
+            <h3>Q${index + 1}. ${item.question}</h3>
+        `;
+
+        Object.entries(item.answers).forEach(([key, value]) => {
+
+            html += `
+                <label class="quiz-option">
+                    <input
+                        type="radio"
+                        name="question${index}"
+                        value="${key}"
+                        required
+                    >
+                    <span>${key.toUpperCase()}. ${value}</span>
+                </label>
+            `;
+
+        });
+
+        card.innerHTML = html;
+
+        form.appendChild(card);
+
+    });
+
+    const submit = document.createElement("button");
+
+    submit.type = "submit";
+
+    submit.className = "action-button";
+
+    submit.textContent = "Submit Answers";
+
+    form.appendChild(submit);
+
+    const reset = document.createElement("button");
+
+    reset.type = "button";
+
+    reset.className = "action-button";
+
+    reset.textContent = "Try Again";
+
+    reset.style.marginLeft = "10px";
+
+    reset.onclick = () => loadQuiz(type);
+
+    form.appendChild(reset);
+
+    const result = document.createElement("div");
+
+    result.className = "quiz-result";
+
+    result.style.display = "none";
+
+    form.appendChild(result);
+
+    form.onsubmit = function(event) {
+
+        event.preventDefault();
+
+        let score = 0;
+
+        const data = new FormData(form);
+
+        const unanswered = questions.some((item, index) =>
+            !data.get("question" + index)
+        );
+
+        if (unanswered) {
+            alert("Please answer all questions.");
+            return;
+        }
+
+        questions.forEach((item, index) => {
+
+            const selected = data.get("question" + index);
+
+            const correct = selected === item.correctAnswer;
+
+            if (correct) score++;
+
+            const feedback = document.createElement("div");
+
+            feedback.className =
+                "quiz-feedback " +
+                (correct ? "correct" : "incorrect");
+
+            feedback.innerHTML = `
+                <strong>
+                    Question ${index + 1}:
+                    ${correct ? "Correct Answer" : "Incorrect Answer"}
+                </strong>
+                <br>
+                Correct Answer:
+                ${item.correctAnswer.toUpperCase()}.
+                ${item.answers[item.correctAnswer]}
+                <br>
+                <strong>Reason:</strong>
+                ${item.explanation}
+            `;
+
+            form.children[index].appendChild(feedback);
+
+        });
+
+        result.style.display = "block";
+
+        result.innerHTML = `
+            <h2>Your Result</h2>
+            <strong>Score: ${score} / ${questions.length}</strong>
+            <br>
+            Percentage: ${(score / questions.length * 100).toFixed(0)}%
+            <br>
+            ${score >= 7
+                ? "Excellent performance!"
+                : "Keep practising to improve your score."}
+        `;
+
+        form.querySelectorAll("input").forEach(input => {
+            input.disabled = true;
+        });
+
+        submit.disabled = true;
+
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+    };
+
+    container.appendChild(form);
+
+}
+
+/* INITIALIZE QUIZZES */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadQuiz("pretest");
+
+    loadQuiz("posttest");
+
+});
 
 </script>
 
